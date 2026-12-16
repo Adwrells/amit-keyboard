@@ -1,0 +1,423 @@
+package amit.keyboard;
+
+import android.content.SharedPreferences;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.inputmethodservice.InputMethodService;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.MotionEvent;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.widget.Button;
+import android.widget.LinearLayout;
+
+public final class Keyboard extends InputMethodService {
+    private final Engine engine = new Engine();
+    private final Button[] slots = new Button[6];
+    private LinearLayout alternatives;
+    private Button menu;
+    private Button space;
+    private float anchor;
+    private boolean holding, moved;
+    private final Runnable showCursorHint = () -> {
+        if (space != null && holding) space.setText("←   →");
+    };
+
+    private void cancelSpace() {
+        if (space != null && holding) {
+            space.removeCallbacks(showCursorHint);
+            space.setPressed(false);
+            updateSpace();
+        }
+        holding = false;
+    }
+
+    private boolean spaceTouch(View v, MotionEvent event) {
+        int delay = android.view.ViewConfiguration.getLongPressTimeout();
+        boolean held = event.getEventTime()-event.getDownTime() >= delay;
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                anchor = event.getX();
+                holding = true;
+                moved = false;
+                v.setPressed(true);
+                v.postDelayed(showCursorHint, delay);
+                break;
+            case MotionEvent.ACTION_MOVE:
+            case MotionEvent.ACTION_UP:
+                if (!holding) break;
+                int step = dp(14);
+                if (held) {
+                    int distance = (int)((event.getX()-anchor)/step);
+                    if (distance != 0) {
+                        if (!moved) finishWord();
+                        moved = true;
+                        anchor += distance*step;
+                        int code = distance<0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT;
+                        for (int i=0; i<Math.abs(distance); i++) sendDownUpKeyEvents(code);
+                    }
+                }
+                if (event.getActionMasked()==MotionEvent.ACTION_UP) {
+                    cancelSpace();
+                    if (!moved && event.getX()>=0 && event.getX()<v.getWidth()
+                            && event.getY()>=0 && event.getY()<v.getHeight()) {
+                        if (held) v.performLongClick();
+                        else v.performClick();
+                    }
+                }
+                break;
+            default:
+                cancelSpace();
+        }
+        return true;
+    }
+    private View deleting;
+    private final Runnable repeatDelete = new Runnable() {
+        @Override public void run() {
+            View v = deleting;
+            if (v == null || !v.isAttachedToWindow() || !isInputViewShown()) {
+                stopDelete();
+                return;
+            }
+            erase();
+            if (deleting == v) v.postDelayed(this, 75);
+        }
+    };
+
+    private void stopDelete() {
+        if (deleting == null) return;
+        deleting.removeCallbacks(repeatDelete);
+        deleting.setPressed(false);
+        deleting = null;
+    }
+
+    private boolean deleteTouch(View v, MotionEvent event) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                stopDelete();
+                deleting = v;
+                v.setPressed(true);
+                v.performClick();
+                v.postDelayed(repeatDelete, 400);
+                break;
+            case MotionEvent.ACTION_MOVE:
+                if (event.getX()<0 || event.getX()>=v.getWidth()
+                        || event.getY()<0 || event.getY()>=v.getHeight()) stopDelete();
+                break;
+            default:
+                stopDelete();
+        }
+        return true;
+    }
+    private boolean expanded;
+    private LinearLayout panel;
+    private Palette colors;
+    private String mode;
+    private boolean shift, symbols, themes, allowed;
+
+    private SharedPreferences prefs() {
+        return getSharedPreferences("appearance", MODE_PRIVATE);
+    }
+
+    @Override public View onCreateInputView() {
+        panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        // Edge-to-edge IME windows share the bottom strip with system gestures.
+        panel.setOnApplyWindowInsetsListener((view, insets) -> {
+            android.view.WindowInsets root = view.getRootWindowInsets();
+            if (root == null) root = insets;
+            view.setPadding(root.getSystemWindowInsetLeft(), 0,
+                    root.getSystemWindowInsetRight(), root.getSystemWindowInsetBottom());
+            return insets;
+        });
+        mode = Engine.mode(prefs().getString("mode", null), false);
+        colors = Palette.read(prefs().getString("theme", null));
+        render();
+        return panel;
+    }
+
+    @Override public void onStartInput(EditorInfo info, boolean restarting) {
+        cancelSpace();
+        stopDelete();
+        super.onStartInput(info, restarting);
+        engine.reset();
+        allowed = Engine.compose(info.inputType);
+        symbols = (info.inputType & 15) == 2 || (info.inputType & 15) == 3;
+        shift = themes = false;
+        if (panel != null) render();
+    }
+
+    @Override public void onFinishInput() {
+        cancelSpace();
+        stopDelete();
+        engine.reset();
+        refresh();
+        super.onFinishInput();
+    }
+
+    @Override public void onFinishInputView(boolean finishing) {
+        cancelSpace();
+        stopDelete();
+        finishWord();
+        super.onFinishInputView(finishing);
+    }
+
+    @Override public void onUpdateSelection(int a, int b, int start, int end, int left, int right) {
+        super.onUpdateSelection(a, b, start, end, left, right);
+        if (!engine.raw.isEmpty() && (start != end || end != right)) finishWord();
+    }
+
+    private void finishWord() {
+        if (engine.raw.isEmpty()) return;
+        engine.reset();
+        InputConnection ic = getCurrentInputConnection();
+        if (ic != null) ic.finishComposingText();
+        refresh();
+    }
+
+    private void choose(String next) {
+        finishWord();
+        mode = next;
+        prefs().edit().putString("mode", next).apply();
+        // Keep the existing key targets attached during a language switch.
+        if (space == null) render();
+        else updateSpace();
+    }
+
+    private void updateSpace() {
+        space.setText(mode);
+        space.setContentDescription(mode + " space, hold to switch language");
+    }
+
+    private void type(char c) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        // Finish the old word and start the next in one editor update.
+        ic.beginBatchEdit();
+        try {
+            typeInEditor(ic, c);
+        } finally {
+            ic.endBatchEdit();
+        }
+    }
+
+    private void typeInEditor(InputConnection ic, char c) {
+        boolean token = Character.isLetterOrDigit(c);
+        if (c == ' ' && !engine.raw.isEmpty() && !engine.spaced) {
+            compose(ic, engine.space());
+        } else {
+            if (token && engine.spaced) {
+                ic.finishComposingText();
+            } else if (!token || engine.raw.length() >= 48 ||
+                (!engine.raw.isEmpty() && Character.isDigit(engine.raw.charAt(0)) != Character.isDigit(c)))
+                finishWord();
+            if (token && allowed && Engine.NE.equals(mode)) compose(ic, engine.key(c, true));
+            else ic.commitText(String.valueOf(c), 1);
+        }
+        if (shift) {
+            shift = false;
+            render();
+        }
+    }
+
+    private void compose(InputConnection ic, String text) {
+        if (!ic.setComposingText(text, 1)) engine.reset();
+        refresh();
+    }
+
+    private void erase() {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null) return;
+        if (engine.raw.isEmpty()) sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
+        else if (engine.spaced) {
+            engine.spaced = false;
+            compose(ic, engine.pick(1));
+        } else compose(ic, engine.erase());
+    }
+
+    private void select(int index) {
+        InputConnection ic = getCurrentInputConnection();
+        if (ic == null || engine.raw.isEmpty() || index >= engine.choices(engine.raw).length) return;
+        String text = engine.pick(index);
+        engine.reset();
+        ic.commitText(text, 1);
+        refresh();
+    }
+
+    private void refresh() {
+        String[] list = engine.raw.isEmpty() ? null : engine.choices(engine.raw);
+        boolean more = list != null && list.length > 3 && !themes;
+        if (!more) expanded = false;
+        if (alternatives != null) alternatives.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        if (menu != null) {
+            menu.setText(themes ? "×" : more ? (expanded ? "⌃" : "⌄") : "◐");
+            menu.setContentDescription(themes ? "Close themes" : more ?
+                    (expanded ? "Fewer suggestions" : "More suggestions") : "Themes");
+        }
+        for (int i = 0; i < slots.length; i++) {
+            if (slots[i] == null) continue;
+            boolean show = list != null && i < list.length;
+            slots[i].setText(show ? list[i] : "");
+            slots[i].setEnabled(show);
+        }
+    }
+
+    private int dp(int n) {
+        return Math.round(n * getResources().getDisplayMetrics().density);
+    }
+
+    private LinearLayout row() {
+        LinearLayout row = new LinearLayout(this);
+        int height = getResources().getConfiguration().screenHeightDp < 480 ? 40 : 54;
+        row.setPadding(dp(4),0,dp(4),0);
+        panel.addView(row, -1, dp(height));
+        return row;
+    }
+
+    private GradientDrawable shape(int fill, int radius) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(fill);
+        bg.setCornerRadius(dp(radius));
+        return bg;
+    }
+
+    private Button key(LinearLayout row, String label, float weight, int fill, Runnable action) {
+        Button button = new Button(this);
+        button.setAllCaps(false);
+        button.setSingleLine();
+        button.setText(label);
+        button.setTextSize(label.length() > 4 ? 14 : label.length() > 1 ? 16 : 23);
+        button.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        button.setAutoSizeTextTypeUniformWithConfiguration(10, label.length() > 4 ? 15 :
+                label.length() > 1 ? 17 : 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        button.setStateListAnimator(null);
+        button.setElevation(fill == colors.base ? 0 : dp(1));
+        button.setTextColor(fill == colors.accent ? colors.onAccent : colors.ink);
+        button.setPadding(0, 0, 0, 0);
+        StateListDrawable bg = new StateListDrawable();
+        bg.addState(new int[]{android.R.attr.state_pressed}, shape(fill == colors.tone ? colors.key : colors.tone, 6));
+        bg.addState(new int[]{}, shape(fill, 9));
+        button.setBackground(bg);
+        button.setOnClickListener(v -> action.run());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, weight);
+        lp.setMargins(dp(2), dp(4), dp(2), dp(4));
+        row.addView(button, lp);
+        return button;
+    }
+
+    private void letters(LinearLayout row, String chars) {
+        for (char c : chars.toCharArray()) {
+            char shown = shift ? Character.toUpperCase(c) : c;
+            Button letter = key(row, String.valueOf(shown), 1, colors.key, () -> type(shown));
+            // Dispatch on release, without queuing a later Button click between taps.
+            letter.setOnTouchListener((view, event) -> {
+                switch (event.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        view.setPressed(true);
+                        return true;
+                    case android.view.MotionEvent.ACTION_UP:
+                        view.setPressed(false);
+                        if (event.getX() >= 0 && event.getX() < view.getWidth()
+                                && event.getY() >= 0 && event.getY() < view.getHeight())
+                            view.performClick();
+                        return true;
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                        view.setPressed(false);
+                        return true;
+                    default:
+                        return true;
+                }
+            });
+        }
+    }
+
+    private void render() {
+        cancelSpace();
+        stopDelete();
+        panel.removeAllViews();
+        space = null;
+        java.util.Arrays.fill(slots, null);
+        menu = null;
+        alternatives = null;
+        panel.setBackground(shape(colors.base, 14));
+        LinearLayout top = row();
+        if ("choose".equals(mode)) {
+            key(top, Engine.EN, 1, colors.key, () -> choose(Engine.EN));
+            key(top, Engine.NE, 1, colors.accent, () -> choose(Engine.NE));
+            return;
+        }
+        if (themes) {
+            for (Palette p : Palette.values()) {
+                key(top, p.label, 1, p == colors ? colors.accent : colors.key, () -> {
+                    colors = p;
+                    prefs().edit().putString("theme", p.label).apply();
+                    themes = false;
+                    render();
+                });
+            }
+        } else {
+            for (int i = 0; i < 3; i++) {
+                int index = i;
+                slots[i] = key(top, "", 2, colors.base, () -> select(index));
+                slots[i].setAutoSizeTextTypeUniformWithConfiguration(11, 20, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+                slots[i].setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            }
+        }
+        menu = key(top, "", 1, colors.base, () -> {
+            if (!themes && !engine.raw.isEmpty() && engine.choices(engine.raw).length > 3) {
+                expanded = !expanded;
+                refresh();
+            } else {
+                themes = !themes;
+                render();
+            }
+        });
+        if (!themes) {
+            alternatives = row();
+            alternatives.setBackground(shape(colors.key, 12));
+            for (int i = 3; i < slots.length; i++) {
+                int index = i;
+                slots[i] = key(alternatives, "", 1, colors.key, () -> select(index));
+                slots[i].setElevation(0);
+                slots[i].setAutoSizeTextTypeUniformWithConfiguration(11, 19, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+            }
+        }
+        letters(row(), symbols ? "1234567890" : "qwertyuiop");
+        LinearLayout middle = row();
+        middle.setPadding(dp(20), 0, dp(20), 0);
+        letters(middle, symbols ? "@#$%&-+()" : "asdfghjkl");
+        LinearLayout lower = row();
+        key(lower, symbols ? "/" : "⇧", 1.5f, shift ? colors.accent : colors.tone, () -> {
+            if (symbols) type('/');
+            else { shift = !shift; render(); }
+        }).setContentDescription(symbols ? "Slash" : "Shift");
+        letters(lower, symbols ? "!?':;_=" : "zxcvbnm");
+        Button delete = key(lower, "⌫", 1.5f, colors.tone, this::erase);
+        delete.setContentDescription("Delete");
+        delete.setOnTouchListener(this::deleteTouch);
+        LinearLayout bottom = row();
+        key(bottom, symbols ? "ABC" : "?123", 1.6f, colors.tone, () -> {
+            symbols = !symbols;
+            shift = false;
+            render();
+        });
+        key(bottom, ",", 1, colors.key, () -> type(','));
+        space = key(bottom, mode, 5, colors.key, () -> type(' '));
+        updateSpace();
+        space.setOnTouchListener(this::spaceTouch);
+        space.setOnLongClickListener(v -> {
+            choose(Engine.mode(mode, true));
+            return true;
+        });
+        key(bottom, ".", 1, colors.key, () -> type('.'));
+        Button enter = key(bottom, "↵", 1.6f, colors.accent, () -> {
+            finishWord();
+            if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+        });
+        enter.setContentDescription("Enter");
+        enter.setAutoSizeTextTypeWithDefaults(0);
+        enter.setTextSize(28);
+        refresh();
+    }
+}

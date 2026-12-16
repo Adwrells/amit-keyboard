@@ -1,0 +1,14 @@
+/.rea-local/
+/.agents/skills/reverse-engineer-anything/
+/.codex/config.toml
+/inputs/
+/reports/
+/benchmarks/
+*.apk
+*.apks
+*.aab
+*.jks
+*.keystore
+local.properties
+.env
+/out/
