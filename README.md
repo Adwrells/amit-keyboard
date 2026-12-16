@@ -32,6 +32,9 @@ In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` 
 
 ## Performance
 
+> [!WARNING]
+> These emulator results measure a short, repeated editing sequence. They do not measure Nepali spelling accuracy, sustained fast typing or Galaxy S23 performance. Occasional pauses are possible. The slowest English letter took 131 ms even though the median was 64 ms.
+
 **Android emulator · API 37 · x86-64 · two virtual cores.** All 240 measured inputs produced the expected text. Each row covers 60 actions across three warm runs. Galaxy S23 timing and memory measurements are pending.
 
 | Action | Median | 95th percentile | Slowest |
@@ -42,6 +45,8 @@ In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` 
 | Nepali Backspace | 27.96 ms | 36.24 ms | 39.48 ms |
 
 The test repeated `k`, `a`, Backspace, Backspace at a target interval of 180 ms. Timing starts at simulated touch-down and ends when the editor draws the expected text. Letters register on release, so their times include a 35 ms simulated press. Backspace registers immediately on touch-down. Display presentation time is excluded.
+
+The median describes a typical tap. The 95th percentile shows how long 95% of measured actions took or less. A longer finger press, emulator scheduling, keyboard updates and the receiving app's drawing work can all affect the delay. This test cannot tell which caused a particular pause.
 
 - **Setup screen** opened in 3,222 ms on the first observed cold launch after updating. Three further cold launches took 956, 568 and 427 ms. First keyboard opening was not measured.
 - **Memory** was 27.75 MiB proportional set size in one process snapshot three seconds after opening the test editor. Peak usage is unknown.
@@ -67,6 +72,12 @@ Sign the APK with your own test key using [Android's signing tools](https://deve
 The keyboard requests no network permission. It processes text on the device and stores language and theme preferences. Password fields bypass predictions. The small built-in vocabulary supports phonetic readings, prefix suggestions and simple typo matching. Some words and ambiguous spellings will need manual selection.
 
 This is a development build. It targets Android API 35 with a minimum of API 26. Emulator checks do not establish compatibility or performance on every phone.
+
+### What happens with unfamiliar words?
+
+The [engine](src/Engine.java) includes 102 Roman spellings in its `WORDS` table. Some are variants of the same word. For unknown input it combines sounds into Devanagari and offers nearby spellings when available. The first slot keeps the exact Latin input. Predictions are approximate and Space accepts the current reading.
+
+For example, `kshitij` currently produces क्शितिज instead of क्षितिज, and `jigyasa` produces जिग्यासा instead of जिज्ञासा. Conjuncts, vowel length and context need more work. A future accuracy test should use independently reviewed words that were held out during development.
 
 ## Feedback
 
