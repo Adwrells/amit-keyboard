@@ -67,3 +67,7 @@ Sign the APK with your own test key using [Android's signing tools](https://deve
 The keyboard requests no network permission. It processes text on the device and stores language and theme preferences. Password fields bypass predictions. The small built-in vocabulary supports phonetic readings, prefix suggestions and simple typo matching. Some words and ambiguous spellings will need manual selection.
 
 This is a development build. It targets Android API 35 with a minimum of API 26. Emulator checks do not establish compatibility or performance on every phone.
+
+## Feedback
+
+Help improve Amit Keyboard by [opening an issue](https://github.com/Adwrells/amit-keyboard/issues). For a spelling suggestion, share a made-up Romanized example and the Nepali word you expected. For a bug, include your phone model, Android version and steps to reproduce it. Please leave out private messages, passwords and personal details.
