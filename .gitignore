@@ -1,5 +1,5 @@
 /.rea-local/
-/.agents/skills/reverse-engineer-anything/
+/.agents/
 /.codex/config.toml
 /inputs/
 /reports/
@@ -12,3 +12,19 @@
 local.properties
 .env
 /out/
+/.codex/
+/docs/
+/AGENTS.md
+/REA.md
+/requirements.md
+/tests/Accuracy.java
+/tests/Probe.java
+/tests/Suite.java
+/tests/Trace.java
+/tests/probe.*
+/tests/emulator.ps1
+/tests/sdk.ps1
+/res/values/colors.xml
+*.idsig
+*.pem
+*.p12

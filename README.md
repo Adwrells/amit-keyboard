@@ -2,6 +2,21 @@
 
 An offline Android keyboard for English and Romanized Nepali. Type `namaste` on a familiar QWERTY layout to compose **नमस्ते**, or tap the original spelling to keep it in Latin letters.
 
+## Screenshots
+
+| Light · expanded suggestions | Dark | AMOLED |
+| --- | --- | --- |
+| ![Light keyboard showing घर and alternatives for ghar](screenshots/light.png) | ![Dark keyboard with Romanized Nepali on Space](screenshots/dark.png) | ![AMOLED keyboard with a black background](screenshots/amoled.png) |
+
+<details>
+<summary>See the three-step setup and practice field</summary>
+
+<img src="screenshots/setup.png" alt="Amit Keyboard setup at step three with a practice field and typing tips" width="300">
+
+</details>
+
+Captured on the Android emulator. The keyboard images are cropped to show the keys.
+
 ## Typing
 
 | Action | Result |
@@ -14,6 +29,23 @@ An offline Android keyboard for English and Romanized Nepali. Type `namaste` on 
 | Tap the theme icon | Choose Light, Dark or AMOLED |
 
 In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` → **००१२५**. You can change a suggestion after pressing Space until you start the next word.
+
+## Performance
+
+**Android emulator · API 37 · x86-64 · two virtual cores.** All 240 measured inputs produced the expected text. Each row covers 60 actions across three warm runs. Galaxy S23 timing and memory measurements are pending.
+
+| Action | Median | 95th percentile | Slowest |
+| --- | ---: | ---: | ---: |
+| English letter | 64.15 ms | 82.30 ms | 131.32 ms |
+| Nepali letter | 62.65 ms | 74.87 ms | 96.92 ms |
+| English Backspace | 27.50 ms | 36.07 ms | 49.58 ms |
+| Nepali Backspace | 27.96 ms | 36.24 ms | 39.48 ms |
+
+The test repeated `k`, `a`, Backspace, Backspace at a target interval of 180 ms. Timing starts at simulated touch-down and ends when the editor draws the expected text. Letters register on release, so their times include a 35 ms simulated press. Backspace registers immediately on touch-down. Display presentation time is excluded.
+
+- **Setup screen** opened in 3,222 ms on the first observed cold launch after updating. Three further cold launches took 956, 568 and 427 ms. First keyboard opening was not measured.
+- **Memory** was 27.75 MiB proportional set size in one process snapshot three seconds after opening the test editor. Peak usage is unknown.
+- **Signed test APK** was 28.75 KiB. Screenshots are stored outside the app resources.
 
 ## Build on Windows
 
