@@ -305,4 +305,4 @@ For example, `kshitij` currently produces क्शितिज instead of क�
 
 ## Feedback
 
-Help improve Amit Keyboard by [opening an issue](https://github.com/Adwrells/amit-keyboard/issues). For a spelling suggestion, share a made-up Romanized example and the Nepali word you expected. For a bug, include your phone model, Android version and steps to reproduce it. Please leave out private messages, passwords and personal details.
+Help improve Amit Keyboard by [opening an issue](https://github.com/Adwrells/amit-keyboard/issues). For a spelling suggestion, share a made-up Romanized example and the Nepali word you expected. For a bug, include your phone model, Android version and steps to reproduce it. 
