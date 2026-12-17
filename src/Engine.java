@@ -9,10 +9,38 @@ final class Engine {
     private static final String SOUNDS = "खघछझथधफभशआईऊऐऔ";
     private static final String VOWELS = "अआइईउऊएऐओऔ";
     private static final String MARKS = "ाािीुूेैोौ";
+    // Whole-syllable shortcuts avoid reinterpreting doubled letters inside words.
+    private static final String[] SPECIAL = {"tth","ddh","ksh","gy","ng","ny","tt","dd","nn","ss"};
+    private static final String[] BASE = {"ठ","ढ","क्ष","ज्ञ","ङ","ञ","ट","ड","ण","ष"};
+    private static final String[] ENDING = {"","a","aa","i","ee","u","oo","e","ai","o","au"};
+    private static final String[] SIGN = {"","ा","ा","ि","ी","ु","ू","े","ै","ो","ौ"};
 
     String convert(String input) {
         String s = input.toLowerCase(Locale.ROOT);
+        // An explicit half letter can be continued within the same composing word.
+        int join = s.indexOf("xv", 1);
+        if (join > 0 && join+2 < s.length()) {
+            String left = convert(s.substring(0,join));
+            char last = left.charAt(left.length()-1);
+            if (last >= 'क' && last <= 'ह')
+                return left + "्" + convert(s.substring(join+2));
+        }
         if (s.equals("namaste")) return "नमस्ते";
+        if (s.equals("rri")) return "ऋ";
+        if (s.endsWith("rri") && s.length()>3)
+            return convert(s.substring(0,s.length()-3))+"ृ";
+        if (s.length()>2 && s.charAt(s.length()-2)=='x') {
+            int mark="mnhv".indexOf(s.charAt(s.length()-1));
+            if(mark>=0) return convert(s.substring(0,s.length()-2))+"ंँः्".charAt(mark);
+        }
+        if (s.length()>=2 && s.length()<=5) {
+            for(int i=0;i<SPECIAL.length;i++) {
+                if(!s.startsWith(SPECIAL[i])) continue;
+                for(int j=0;j<ENDING.length;j++)
+                    if(s.length()==SPECIAL[i].length()+ENDING[j].length() && s.endsWith(ENDING[j]))
+                        return BASE[i]+SIGN[j];
+            }
+        }
         StringBuilder out = new StringBuilder();
         boolean consonant = false;
         for (int i = 0; i < s.length(); i++) {
@@ -113,15 +141,91 @@ final class Engine {
     // The editor and strip share a read-only result for the active token only.
     private String[] active;
     private boolean followsPronoun;
+    private java.util.Map<String,Integer> ids;
+    private byte[] counts;
+    private static final class Vocabulary {
+        static final java.util.Map<String,Integer> ids=new java.util.HashMap<>();
+        static {
+            for (String[] row : WORDS)
+                for (int i=1; i<row.length; i++) ids.putIfAbsent(row[i], ids.size());
+        }
+    }
+
+    static byte[] snapshot(FrequencyTable table) throws java.security.GeneralSecurityException {
+        byte[] result=new byte[Vocabulary.ids.size()];
+        for (java.util.Map.Entry<String,Integer> item : Vocabulary.ids.entrySet())
+            result[item.getValue()]=(byte)table.count(item.getKey());
+        return result;
+    }
+
+    static boolean mayLearn(int type, int options, boolean optedIn) {
+        // Android IME_FLAG_NO_PERSONALIZED_LEARNING.
+        return optedIn && compose(type) && (options & 0x01000000) == 0;
+    }
+
+    int vocabularySize() { return counts == null ? 0 : counts.length; }
+    int count(int id) { return counts[id]; }
+    void restore(int id, int value) {
+        if (id<0 || id>=vocabularySize()) return;
+        counts[id] = (byte)Math.max(0, Math.min(127, value));
+        active = null;
+    }
+
+    void personalize(boolean enabled) {
+        active = null;
+        if (!enabled) {
+            ids = null;
+            counts = null;
+        } else if (ids == null) {
+            ids = Vocabulary.ids;
+            counts = new byte[ids.size()];
+        }
+    }
+
+    int learn(String reading) {
+        Integer id = ids == null ? null : ids.get(reading);
+        if (id == null) return -1;
+        if (counts[id] < 127) counts[id]++;
+        active = null;
+        return id;
+    }
+
+    String knownWord(int id) {
+        for (java.util.Map.Entry<String,Integer> item : Vocabulary.ids.entrySet())
+            if(item.getValue()==id) return item.getKey();
+        throw new IllegalArgumentException();
+    }
+
+    private int score(String value) {
+        Integer id = ids.get(value);
+        return id == null ? 0 : counts[id];
+    }
+
+    private String[] reorder(String[] list) {
+        if (counts == null) return list;
+        // Stable insertion sort on at most four alternatives. Protect Latin and Space.
+        for (int i=3; i<list.length; i++) {
+            String value = list[i];
+            int weight = score(value);
+            int j = i;
+            while (j>2 && weight>score(list[j-1])) {
+                list[j]=list[j-1];
+                j--;
+            }
+            list[j]=value;
+        }
+        return list;
+    }
 
     String[] choices(String s) {
-        if (!s.equals(raw) || s.isEmpty()) return rank(s);
+        if (!s.equals(raw) || s.isEmpty()) return reorder(rank(s));
         if (active == null) {
             active = rank(s);
             if (followsPronoun && "pani".equalsIgnoreCase(s)) {
                 active[1] = "पनि";
                 active[2] = "पानी";
             }
+            reorder(active);
         }
         return active;
     }
@@ -208,6 +312,10 @@ final class Engine {
     }
 
     static final String EN = "English", NE = "Romanized Nepali";
+
+    static char fullStop(String mode, boolean textField, boolean symbols) {
+        return NE.equals(mode) && textField && !symbols ? '।' : '.';
+    }
 
     static String setupStep(boolean enabled, boolean selected) {
         return !enabled ? "Enable Amit Keyboard" : !selected ? "Choose Amit Keyboard" : "Try your keyboard";

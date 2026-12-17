@@ -18,6 +18,7 @@ public final class Keyboard extends InputMethodService {
     private LinearLayout alternatives;
     private Button menu;
     private Button space;
+    private Button punctuation;
     private float anchor;
     private boolean holding, moved;
     private final Runnable showCursorHint = () -> {
@@ -120,6 +121,51 @@ public final class Keyboard extends InputMethodService {
         return getSharedPreferences("appearance", MODE_PRIVATE);
     }
 
+    private final SharedPreferences.OnSharedPreferenceChangeListener languageChanged = (settings,key) -> {
+        if (!"mode".equals(key)) return;
+        String next=Engine.mode(settings.getString(key,null),false);
+        if (next.equals(mode)) return;
+        if (panel!=null) {
+            cancelSpace();
+            stopDelete();
+            finishWord();
+        }
+        mode=next;
+        if(panel==null) return;
+        if(space==null || "choose".equals(next)) render();
+        else updateSpace();
+    };
+
+    @Override public void onCreate() {
+        super.onCreate();
+        prefs().registerOnSharedPreferenceChangeListener(languageChanged);
+    }
+
+    @Override public void onDestroy() {
+        prefs().unregisterOnSharedPreferenceChangeListener(languageChanged);
+        super.onDestroy();
+    }
+
+    private SharedPreferences feedback() {
+        return getSharedPreferences(Feedback.BUCKET.name, MODE_PRIVATE);
+    }
+
+    private int session;
+    private void loadFeedback(EditorInfo info) {
+        int current=++session;
+        SharedPreferences settings = feedback();
+        boolean enabled = Engine.mayLearn(info.inputType, info.imeOptions,
+                settings.getBoolean("enabled", false));
+        engine.personalize(false);
+        if (!enabled) return;
+        Feedback.process(settings,null,values->{
+            if(current!=session) return;
+            engine.personalize(true);
+            for(int i=0;i<values.length;i++) engine.restore(i,values[i]);
+            refresh();
+        });
+    }
+
     @Override public View onCreateInputView() {
         panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -143,12 +189,15 @@ public final class Keyboard extends InputMethodService {
         super.onStartInput(info, restarting);
         engine.reset();
         allowed = Engine.compose(info.inputType);
+        loadFeedback(info);
         symbols = (info.inputType & 15) == 2 || (info.inputType & 15) == 3;
         shift = themes = false;
         if (panel != null) render();
     }
 
     @Override public void onFinishInput() {
+        session++;
+        engine.personalize(false);
         cancelSpace();
         stopDelete();
         engine.reset();
@@ -186,6 +235,11 @@ public final class Keyboard extends InputMethodService {
     }
 
     private void updateSpace() {
+        if (punctuation != null) {
+            char mark = Engine.fullStop(mode, allowed, symbols);
+            punctuation.setText(String.valueOf(mark));
+            punctuation.setContentDescription(mark == '।' ? "पूर्णविराम" : "Period");
+        }
         space.setText(mode);
         space.setContentDescription(mode + " space, hold to switch language");
     }
@@ -241,7 +295,11 @@ public final class Keyboard extends InputMethodService {
         if (ic == null || engine.raw.isEmpty() || index >= engine.choices(engine.raw).length) return;
         String text = engine.pick(index);
         engine.reset();
-        ic.commitText(text, 1);
+        if (ic.commitText(text, 1) && index>0 && engine.vocabularySize()>0
+                && feedback().getBoolean("enabled",false)) {
+            int id = engine.learn(text.trim());
+            if (id>=0) Feedback.process(feedback(),engine.knownWord(id),null);
+        }
         refresh();
     }
 
@@ -336,6 +394,7 @@ public final class Keyboard extends InputMethodService {
         cancelSpace();
         stopDelete();
         panel.removeAllViews();
+        punctuation = null;
         space = null;
         java.util.Arrays.fill(slots, null);
         menu = null;
@@ -404,13 +463,13 @@ public final class Keyboard extends InputMethodService {
         });
         key(bottom, ",", 1, colors.key, () -> type(','));
         space = key(bottom, mode, 5, colors.key, () -> type(' '));
-        updateSpace();
         space.setOnTouchListener(this::spaceTouch);
         space.setOnLongClickListener(v -> {
             choose(Engine.mode(mode, true));
             return true;
         });
-        key(bottom, ".", 1, colors.key, () -> type('.'));
+        punctuation = key(bottom, ".", 1, colors.key, () -> type(Engine.fullStop(mode, allowed, symbols)));
+        updateSpace();
         Button enter = key(bottom, "↵", 1.6f, colors.accent, () -> {
             finishWord();
             if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);

@@ -16,6 +16,37 @@ public final class Setup extends Activity {
     private EditText practice;
     private TextView status, heading, detail;
     private Button action;
+    private Button english, nepali;
+    private SharedPreferences appearance;
+    private final SharedPreferences.OnSharedPreferenceChangeListener languageChanged =
+        (prefs,key) -> { if ("mode".equals(key)) showLanguage(); };
+
+    private Button languageButton(LinearLayout row, String language, float weight) {
+        Button button = new Button(this);
+        button.setText(language);
+        button.setAllCaps(false);
+        button.setTextSize(15);
+        button.setMinHeight(dp(48));
+        button.setPadding(dp(6),0,dp(6),0);
+        button.setStateListAnimator(null);
+        button.setOnClickListener(v -> appearance.edit().putString("mode",language).apply());
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0,-1,weight);
+        params.setMargins(dp(2),dp(2),dp(2),dp(2));
+        row.addView(button,params);
+        return button;
+    }
+
+    private void showLanguage() {
+        String current=Engine.mode(appearance.getString("mode",null),false);
+        for (Button choice : new Button[]{english,nepali}) {
+            boolean selected=current.contentEquals(choice.getText());
+            choice.setSelected(selected);
+            choice.setBackground(rounded(selected ? colors.accent : colors.key,24));
+            choice.setTextColor(selected ? colors.onAccent : colors.ink);
+            choice.setContentDescription(choice.getText()+(selected ? " selected" : ""));
+        }
+        practice.setHint(Engine.NE.equals(current) ? "Try namaste → नमस्ते" : "Try typing here");
+    }
     private InputMethodManager ime;
     private int step = -1;
     private final View[] progress = new View[3];
@@ -50,7 +81,8 @@ public final class Setup extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         ime=getSystemService(InputMethodManager.class);
-        colors=Palette.read(getSharedPreferences("appearance",MODE_PRIVATE).getString("theme",null));
+        appearance=getSharedPreferences("appearance",MODE_PRIVATE);
+        colors=Palette.read(appearance.getString("theme",null));
         ScrollView scroll=new ScrollView(this);
         scroll.setBackgroundColor(colors.base);
         scroll.setOnApplyWindowInsetsListener((v,insets)-> {
@@ -67,7 +99,13 @@ public final class Setup extends Activity {
         icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         page.addView(icon,dp(68),dp(68));
         label("Amit Keyboard",32,14,true);
-        label("English and Romanized Nepali",16,2,false);
+        label("Typing language",16,12,true);
+        LinearLayout languages=new LinearLayout(this);
+        languages.setBackground(rounded(colors.tone,28));
+        languages.setPadding(dp(2),dp(2),dp(2),dp(2));
+        english=languageButton(languages,Engine.EN,2);
+        nepali=languageButton(languages,Engine.NE,3);
+        add(languages,8);
         root=page;
         LinearLayout card=new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -109,7 +147,33 @@ public final class Setup extends Activity {
         practice.setInputType(1);
         add(practice,14);
         page=root;
-        label("Typing tips",19,30,true);
+        SharedPreferences feedback=getSharedPreferences(Feedback.BUCKET.name,MODE_PRIVATE);
+        Switch learn=new Switch(this);
+        learn.setText("Learn from suggestion taps");
+        learn.setTextColor(colors.ink);
+        learn.setTextSize(17);
+        learn.setMinHeight(dp(48));
+        learn.setChecked(feedback.getBoolean("enabled",false));
+        add(learn,20);
+        label("Reorder alternatives using encrypted counts of built-in words you select. Counts stay on this device. Turn off to clear them.",14,2,false);
+        Button clear=new Button(this);
+        clear.setText("Reset suggestions");
+        clear.setAllCaps(false);
+        clear.setTextColor(colors.ink);
+        clear.setBackground(rounded(colors.tone,22));
+        clear.setEnabled(learn.isChecked());
+        clear.setVisibility(learn.isChecked()?View.VISIBLE:View.GONE);
+        clear.setOnClickListener(v->{
+            Feedback.reset(feedback,true);
+            Toast.makeText(this,"Suggestion counts cleared",Toast.LENGTH_SHORT).show();
+        });
+        learn.setOnCheckedChangeListener((button,enabled)->{
+            Feedback.reset(feedback,enabled);
+            clear.setEnabled(enabled);
+            clear.setVisibility(enabled?View.VISIBLE:View.GONE);
+        });
+        add(clear,12);
+        label("Typing tips",19,24,true);
         label("Hold Space and release to switch languages. Hold and slide left or right to move the cursor.",15,8,false);
         label("Hold Delete to erase several characters. Tap the arrow above the keys for more suggestions.",15,10,false);
         label("Works offline. Practice text is cleared when you leave this screen.",14,24,false);
@@ -134,7 +198,7 @@ public final class Setup extends Activity {
         heading.setText(Engine.setupStep(enabled,selected));
         detail.setText(step==1 ? "In Android settings, turn on Amit Keyboard, review the system prompt, then come back here."
             : step==2 ? "Select Amit Keyboard from the list of input methods."
-            : "Choose your language on the keyboard. In Romanized Nepali, type namaste for नमस्ते.");
+            : "Pick a language above or hold Space to switch while typing.");
         action.setText(step==1 ? "Open keyboard settings" : step==2 ? "Choose keyboard" : "Start typing");
         practice.setVisibility(step==3 ? View.VISIBLE : View.GONE);
     }
@@ -149,12 +213,18 @@ public final class Setup extends Activity {
             ime.showSoftInput(practice,InputMethodManager.SHOW_IMPLICIT);
         }
     }
+    @Override public void onStart() {
+        super.onStart();
+        appearance.registerOnSharedPreferenceChangeListener(languageChanged);
+        showLanguage();
+    }
     @Override public void onResume() { super.onResume(); update(); }
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if(hasFocus && page!=null) update();
     }
     @Override public void onStop() {
+        appearance.unregisterOnSharedPreferenceChangeListener(languageChanged);
         practice.setText("");
         super.onStop();
     }

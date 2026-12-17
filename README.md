@@ -2,6 +2,14 @@
 
 An offline Android keyboard for English and Romanized Nepali. Type `namaste` on a familiar QWERTY layout to compose **नमस्ते**, or tap the original spelling to keep it in Latin letters.
 
+<!-- release:start -->
+
+**[Test release v0.1.0](https://github.com/Adwrells/amit-keyboard/releases/tag/v0.1.0) · 2026-12-17** — Type in English or Romanized Nepali, switch languages from the app or Space, and choose alternatives without a network connection.
+
+[All releases and change history](https://github.com/Adwrells/amit-keyboard/releases)
+
+<!-- release:end -->
+
 ## Screenshots
 
 | Light · expanded suggestions | Dark | AMOLED |
@@ -17,7 +25,45 @@ An offline Android keyboard for English and Romanized Nepali. Type `namaste` on 
 
 Captured on the Android emulator. The keyboard images are cropped to show the keys.
 
-## Typing
+## Typing guide
+
+Open **Amit Keyboard → Typing language** and tap **English** or **Romanized Nepali**. The highlighted choice and Space label stay in sync. Your choice is saved for the next session.
+
+Check the label on **Space**. Hold it and release without moving to switch between English and Romanized Nepali. Tap each sequence from left to right. Use lowercase unless you want a capital letter in the Latin spelling.
+
+### Type hi, हि or हाइ
+
+<img src="screenshots/hi.png" width="480" alt="Illustration of the h and i keys with the Latin greeting hi and Nepali हाइ">
+
+| What you want | What to tap |
+| --- | --- |
+| hi | In English, tap `h` then `i`. In Nepali mode, tap the original `hi` in the left slot. |
+| Hi | Tap Shift, `h`, `i`. In Nepali mode select `Hi` on the left. |
+| हि | Type `hi` and tap Space. |
+| ही | Type `hi` and select ही. |
+| हाइ or हाई | Type `hi`, tap the arrow above the keys, then choose the spelling. |
+| आए | Type `aae` and tap Space. Choose आये if that is the spelling you want. |
+
+Space accepts the live reading and adds one space. To keep typing without adding a space, tap the displayed reading directly. You can replace a word after Space until you begin the next word. If learning is on, alternatives may move, so look for the text instead of a fixed slot.
+
+### Try a few words
+
+| English meaning | Tap | Nepali |
+| --- | --- | --- |
+| Hello | `namaste` | नमस्ते |
+| What’s up? | `ke` Space `chha` then `?123` and `?` | के छ? |
+| Home | `ghar` | घर |
+| Friend | `sathi` | साथी |
+| Thank you | `dhanyabad` | धन्यवाद |
+| I go home | `ma` Space `ghar` Space `janchu` | म घर जान्छु |
+| Water | `paani` | पानी |
+| Me too | `ma` Space `pani` | म पनि |
+| School | `school` | स्कूल |
+| Nepali | `nepali` | नेपाली |
+
+For mixed text such as **Hi साथी**, type `Hi` in Romanized Nepali, choose the Latin spelling, tap Space, then type `sathi`. To keep any English word unchanged, use the left suggestion or switch to English.
+
+### Keyboard controls
 
 | Action | Result |
 | --- | --- |
@@ -30,27 +76,205 @@ Captured on the Android emulator. The keyboard images are cropped to show the ke
 
 In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` → **००१२५**. You can change a suggestion after pressing Space until you start the next word.
 
+## Nepali alphabet
+
+Tap **।** beside Space to end a sentence in Romanized Nepali, as in **म घर जान्छु।** Switch to `?123` for a dot. English keeps its usual period.
+
+[Open the full-size chart](screenshots/nepali-letters.png) or expand the tables below to look up a letter. These shortcuts are specific to Amit Keyboard.
+
+<img src="screenshots/nepali-letters.png" width="600" alt="Romanized Nepali key sequences for vowels, consonants, signs and joined letters">
+
+<details>
+<summary>Vowels, all 33 consonants, signs, conjuncts and digits</summary>
+
+### स्वरवर्ण · Independent vowels
+
+| Vowel | Tap alone | Sign | Example | Tap |
+|---|---|---|---|---|
+| अ | `a` | Inherent vowel | क | `k` |
+| आ | `aa` | ◌ा | का | `ka` |
+| इ | `i` | ◌ि | कि | `ki` |
+| ई | `ee` | ◌ी | की | `kee` |
+| उ | `u` | ◌ु | कु | `ku` |
+| ऊ | `oo` | ◌ू | कू | `koo` |
+| ऋ | `rri` | ◌ृ | कृ | `krri` |
+| ए | `e` | ◌े | के | `ke` |
+| ऐ | `ai` | ◌ै | कै | `kai` |
+| ओ | `o` | ◌ो | को | `ko` |
+| औ | `au` | ◌ौ | कौ | `kau` |
+
+A bare `k` gives क. Adding `a` gives का. The short i mark appears to the left in कि even though you tap `k` before `i`.
+
+### व्यञ्जनवर्ण · 33 basic consonants
+
+| Group | Letters and taps |
+|---|---|
+| क वर्ग | क `k`　ख `kh`　ग `g`　घ `gh`　ङ `ng` |
+| च वर्ग | च `c`　छ `ch`　ज `j`　झ `jh`　ञ `ny` |
+| ट वर्ग | ट `tt`　ठ `tth`　ड `dd`　ढ `ddh`　ण `nn` |
+| त वर्ग | त `t`　थ `th`　द `d`　ध `dh`　न `n` |
+| प वर्ग | प `p`　फ `ph`　ब `b`　भ `bh`　म `m` |
+| अन्तःस्थ | य `y`　र `r`　ल `l`　व `v` |
+| ऊष्म | श `sh`　ष `ss`　स `s`　ह `h` |
+
+Additional single-key shortcuts include `q` or `x` for क, `z` for ज, `f` for फ and `w` for व. Use doubled letters to distinguish ट from त, ड from द, ण from न and ष from स. Shift changes the Latin spelling but does not select a different Nepali consonant.
+
+### चिह्न · Signs
+
+| Sign | With अ | With क | Tap suffix |
+| --- | --- | --- | --- |
+| अनुस्वार ◌ं | अं `axm` | कं `kxm` | `xm` |
+| चन्द्रबिन्दु ◌ँ | अँ `axn` | कँ `kxn` | `xn` |
+| विसर्ग ◌ः | अः `axh` | कः `kxh` | `xh` |
+| हलन्त ◌् | — | क् `kxv` | `xv` |
+
+अं and अः commonly appear beside vowels on school charts. They combine अ with a sign. The dotted circle shows where a mark attaches. Do not type the circle.
+
+### आधा अक्षर · Half letters
+
+In Romanized Nepali, add `xv` after a consonant to type a halant. Keep typing in the same word to join the next consonant. For example, `k` → क, `kxv` → क्, `kxvr` → क्र, `kxvri` → क्रि. Backspace removes one Roman key at a time. The font determines whether a joined form or a visible halant appears.
+
+| Group | Half letters and taps |
+| --- | --- |
+| क वर्ग | क् `kxv`　ख् `khxv`　ग् `gxv`　घ् `ghxv`　ङ् `ngxv` |
+| च वर्ग | च् `cxv`　छ् `chxv`　ज् `jxv`　झ् `jhxv`　ञ् `nyxv` |
+| ट वर्ग | ट् `ttxv`　ठ् `tthxv`　ड् `ddxv`　ढ् `ddhxv`　ण् `nnxv` |
+| त वर्ग | त् `txv`　थ् `thxv`　द् `dxv`　ध् `dhxv`　न् `nxv` |
+| प वर्ग | प् `pxv`　फ् `phxv`　ब् `bxv`　भ् `bhxv`　म् `mxv` |
+| अन्तःस्थ | य् `yxv`　र् `rxv`　ल् `lxv`　व् `vxv` |
+| ऊष्म | श् `shxv`　ष् `ssxv`　स् `sxv`　ह् `hxv` |
+
+Try `kxvss` → क्ष, `txvr` → त्र, `jxvny` → ज्ञ and `shxvr` → श्र. Use `txvt` for त्त because `tt` gives ट.
+
+### संयुक्त अक्षर · Joined letters
+
+| Letter | Parts | Tap |
+|---|---|---|
+| क्ष | क् + ष | `ksh` |
+| त्र | त् + र | `tr` |
+| ज्ञ | ज् + ञ | `gy` |
+| श्र | श् + र | `shr` |
+| क्र | क् + र | `kr` |
+| क्त | क् + त | `kt` |
+| क्क | क् + क | `kk` |
+
+The special shortcuts work as individual syllables. To build a longer word when whole-word prediction misses, tap the desired middle reading after each part without pressing Space. For **क्षितिज**, select `kshi` → क्षि, `ti` → ति and `j` → ज. This is phonetic typing, not automatic translation.
+
+### अङ्क · Digits
+
+Tap `?123` in a normal text field. In Romanized Nepali, `0123456789` produces **०१२३४५६७८९**. Select the original number to keep Latin digits. For example, `00125` offers **00125** and **००१२५**. Tap `ABC` to return. Numeric-only and password fields bypass suggestions.
+
+</details>
+
+<details>
+<summary>Practice all 462 consonant and sign combinations</summary>
+
+The next two tables cover 33 consonants × 14 endings. Use the full sequence shown in each cell. For **गै**, **दै** and **भै**, select the alternate reading after typing `gai`, `dai` or `bhai`. Space accepts the words गाई, दाइ and भाइ instead.
+
+#### Long आ through ए
+
+| Base | ◌ा | ◌ि | ◌ी | ◌ु | ◌ू | ◌ृ | ◌े |
+|---|---|---|---|---|---|---|---|
+| क | का `kaa` | कि `ki` | की `kee` | कु `ku` | कू `koo` | कृ `krri` | के `ke` |
+| ख | खा `khaa` | खि `khi` | खी `khee` | खु `khu` | खू `khoo` | खृ `khrri` | खे `khe` |
+| ग | गा `gaa` | गि `gi` | गी `gee` | गु `gu` | गू `goo` | गृ `grri` | गे `ge` |
+| घ | घा `ghaa` | घि `ghi` | घी `ghee` | घु `ghu` | घू `ghoo` | घृ `ghrri` | घे `ghe` |
+| ङ | ङा `ngaa` | ङि `ngi` | ङी `ngee` | ङु `ngu` | ङू `ngoo` | ङृ `ngrri` | ङे `nge` |
+| च | चा `caa` | चि `ci` | ची `cee` | चु `cu` | चू `coo` | चृ `crri` | चे `ce` |
+| छ | छा `chaa` | छि `chi` | छी `chee` | छु `chu` | छू `choo` | छृ `chrri` | छे `che` |
+| ज | जा `jaa` | जि `ji` | जी `jee` | जु `ju` | जू `joo` | जृ `jrri` | जे `je` |
+| झ | झा `jhaa` | झि `jhi` | झी `jhee` | झु `jhu` | झू `jhoo` | झृ `jhrri` | झे `jhe` |
+| ञ | ञा `nyaa` | ञि `nyi` | ञी `nyee` | ञु `nyu` | ञू `nyoo` | ञृ `nyrri` | ञे `nye` |
+| ट | टा `ttaa` | टि `tti` | टी `ttee` | टु `ttu` | टू `ttoo` | टृ `ttrri` | टे `tte` |
+| ठ | ठा `tthaa` | ठि `tthi` | ठी `tthee` | ठु `tthu` | ठू `tthoo` | ठृ `tthrri` | ठे `tthe` |
+| ड | डा `ddaa` | डि `ddi` | डी `ddee` | डु `ddu` | डू `ddoo` | डृ `ddrri` | डे `dde` |
+| ढ | ढा `ddhaa` | ढि `ddhi` | ढी `ddhee` | ढु `ddhu` | ढू `ddhoo` | ढृ `ddhrri` | ढे `ddhe` |
+| ण | णा `nnaa` | णि `nni` | णी `nnee` | णु `nnu` | णू `nnoo` | णृ `nnrri` | णे `nne` |
+| त | ता `taa` | ति `ti` | ती `tee` | तु `tu` | तू `too` | तृ `trri` | ते `te` |
+| थ | था `thaa` | थि `thi` | थी `thee` | थु `thu` | थू `thoo` | थृ `thrri` | थे `the` |
+| द | दा `daa` | दि `di` | दी `dee` | दु `du` | दू `doo` | दृ `drri` | दे `de` |
+| ध | धा `dhaa` | धि `dhi` | धी `dhee` | धु `dhu` | धू `dhoo` | धृ `dhrri` | धे `dhe` |
+| न | ना `naa` | नि `ni` | नी `nee` | नु `nu` | नू `noo` | नृ `nrri` | ने `ne` |
+| प | पा `paa` | पि `pi` | पी `pee` | पु `pu` | पू `poo` | पृ `prri` | पे `pe` |
+| फ | फा `phaa` | फि `phi` | फी `phee` | फु `phu` | फू `phoo` | फृ `phrri` | फे `phe` |
+| ब | बा `baa` | बि `bi` | बी `bee` | बु `bu` | बू `boo` | बृ `brri` | बे `be` |
+| भ | भा `bhaa` | भि `bhi` | भी `bhee` | भु `bhu` | भू `bhoo` | भृ `bhrri` | भे `bhe` |
+| म | मा `maa` | मि `mi` | मी `mee` | मु `mu` | मू `moo` | मृ `mrri` | मे `me` |
+| य | या `yaa` | यि `yi` | यी `yee` | यु `yu` | यू `yoo` | यृ `yrri` | ये `ye` |
+| र | रा `raa` | रि `ri` | री `ree` | रु `ru` | रू `roo` | रृ `rrri` | रे `re` |
+| ल | ला `laa` | लि `li` | ली `lee` | लु `lu` | लू `loo` | लृ `lrri` | ले `le` |
+| व | वा `vaa` | वि `vi` | वी `vee` | वु `vu` | वू `voo` | वृ `vrri` | वे `ve` |
+| श | शा `shaa` | शि `shi` | शी `shee` | शु `shu` | शू `shoo` | शृ `shrri` | शे `she` |
+| ष | षा `ssaa` | षि `ssi` | षी `ssee` | षु `ssu` | षू `ssoo` | षृ `ssrri` | षे `sse` |
+| स | सा `saa` | सि `si` | सी `see` | सु `su` | सू `soo` | सृ `srri` | से `se` |
+| ह | हा `haa` | हि `hi` | ही `hee` | हु `hu` | हू `hoo` | हृ `hrri` | हे `he` |
+
+#### ऐ through औ and four signs
+
+| Base | ◌ै | ◌ो | ◌ौ | ◌ं | ◌ँ | ◌ः | ◌् |
+|---|---|---|---|---|---|---|---|
+| क | कै `kai` | को `ko` | कौ `kau` | कं `kxm` | कँ `kxn` | कः `kxh` | क् `kxv` |
+| ख | खै `khai` | खो `kho` | खौ `khau` | खं `khxm` | खँ `khxn` | खः `khxh` | ख् `khxv` |
+| ग | गै `gai` | गो `go` | गौ `gau` | गं `gxm` | गँ `gxn` | गः `gxh` | ग् `gxv` |
+| घ | घै `ghai` | घो `gho` | घौ `ghau` | घं `ghxm` | घँ `ghxn` | घः `ghxh` | घ् `ghxv` |
+| ङ | ङै `ngai` | ङो `ngo` | ङौ `ngau` | ङं `ngxm` | ङँ `ngxn` | ङः `ngxh` | ङ् `ngxv` |
+| च | चै `cai` | चो `co` | चौ `cau` | चं `cxm` | चँ `cxn` | चः `cxh` | च् `cxv` |
+| छ | छै `chai` | छो `cho` | छौ `chau` | छं `chxm` | छँ `chxn` | छः `chxh` | छ् `chxv` |
+| ज | जै `jai` | जो `jo` | जौ `jau` | जं `jxm` | जँ `jxn` | जः `jxh` | ज् `jxv` |
+| झ | झै `jhai` | झो `jho` | झौ `jhau` | झं `jhxm` | झँ `jhxn` | झः `jhxh` | झ् `jhxv` |
+| ञ | ञै `nyai` | ञो `nyo` | ञौ `nyau` | ञं `nyxm` | ञँ `nyxn` | ञः `nyxh` | ञ् `nyxv` |
+| ट | टै `ttai` | टो `tto` | टौ `ttau` | टं `ttxm` | टँ `ttxn` | टः `ttxh` | ट् `ttxv` |
+| ठ | ठै `tthai` | ठो `ttho` | ठौ `tthau` | ठं `tthxm` | ठँ `tthxn` | ठः `tthxh` | ठ् `tthxv` |
+| ड | डै `ddai` | डो `ddo` | डौ `ddau` | डं `ddxm` | डँ `ddxn` | डः `ddxh` | ड् `ddxv` |
+| ढ | ढै `ddhai` | ढो `ddho` | ढौ `ddhau` | ढं `ddhxm` | ढँ `ddhxn` | ढः `ddhxh` | ढ् `ddhxv` |
+| ण | णै `nnai` | णो `nno` | णौ `nnau` | णं `nnxm` | णँ `nnxn` | णः `nnxh` | ण् `nnxv` |
+| त | तै `tai` | तो `to` | तौ `tau` | तं `txm` | तँ `txn` | तः `txh` | त् `txv` |
+| थ | थै `thai` | थो `tho` | थौ `thau` | थं `thxm` | थँ `thxn` | थः `thxh` | थ् `thxv` |
+| द | दै `dai` | दो `do` | दौ `dau` | दं `dxm` | दँ `dxn` | दः `dxh` | द् `dxv` |
+| ध | धै `dhai` | धो `dho` | धौ `dhau` | धं `dhxm` | धँ `dhxn` | धः `dhxh` | ध् `dhxv` |
+| न | नै `nai` | नो `no` | नौ `nau` | नं `nxm` | नँ `nxn` | नः `nxh` | न् `nxv` |
+| प | पै `pai` | पो `po` | पौ `pau` | पं `pxm` | पँ `pxn` | पः `pxh` | प् `pxv` |
+| फ | फै `phai` | फो `pho` | फौ `phau` | फं `phxm` | फँ `phxn` | फः `phxh` | फ् `phxv` |
+| ब | बै `bai` | बो `bo` | बौ `bau` | बं `bxm` | बँ `bxn` | बः `bxh` | ब् `bxv` |
+| भ | भै `bhai` | भो `bho` | भौ `bhau` | भं `bhxm` | भँ `bhxn` | भः `bhxh` | भ् `bhxv` |
+| म | मै `mai` | मो `mo` | मौ `mau` | मं `mxm` | मँ `mxn` | मः `mxh` | म् `mxv` |
+| य | यै `yai` | यो `yo` | यौ `yau` | यं `yxm` | यँ `yxn` | यः `yxh` | य् `yxv` |
+| र | रै `rai` | रो `ro` | रौ `rau` | रं `rxm` | रँ `rxn` | रः `rxh` | र् `rxv` |
+| ल | लै `lai` | लो `lo` | लौ `lau` | लं `lxm` | लँ `lxn` | लः `lxh` | ल् `lxv` |
+| व | वै `vai` | वो `vo` | वौ `vau` | वं `vxm` | वँ `vxn` | वः `vxh` | व् `vxv` |
+| श | शै `shai` | शो `sho` | शौ `shau` | शं `shxm` | शँ `shxn` | शः `shxh` | श् `shxv` |
+| ष | षै `ssai` | षो `sso` | षौ `ssau` | षं `ssxm` | षँ `ssxn` | षः `ssxh` | ष् `ssxv` |
+| स | सै `sai` | सो `so` | सौ `sau` | सं `sxm` | सँ `sxn` | सः `sxh` | स् `sxv` |
+| ह | है `hai` | हो `ho` | हौ `hau` | हं `hxm` | हँ `hxn` | हः `hxh` | ह् `hxv` |
+
+</details>
+
+## Optional learning
+
+Enable **Learn from suggestion taps** in setup to promote frequently chosen built-in Nepali alternatives. The original spelling and Space reading stay fixed. Counts stay on the device in an encrypted table. Reset suggestions or turn off learning to clear them. No network service is involved.
+
 ## Performance
 
-> [!WARNING]
-> These emulator results measure a short, repeated editing sequence. They do not measure Nepali spelling accuracy, sustained fast typing or Galaxy S23 performance. Occasional pauses are possible. The slowest English letter took 131 ms even though the median was 64 ms.
+<!-- typing-summary:start -->
 
-**Android emulator · API 37 · x86-64 · two virtual cores.** All 240 measured inputs produced the expected text. Each row covers 60 actions across three warm runs. Galaxy S23 timing and memory measurements are pending.
+**Android emulator · API 37 · earlier build.** All 240 synthetic edits drew the expected text. These timings include a 35 ms simulated press for letters. Backspace fires on touch-down.
 
-| Action | Median | 95th percentile | Slowest |
-| --- | ---: | ---: | ---: |
-| English letter | 64.15 ms | 82.30 ms | 131.32 ms |
-| Nepali letter | 62.65 ms | 74.87 ms | 96.92 ms |
-| English Backspace | 27.50 ms | 36.07 ms | 49.58 ms |
-| Nepali Backspace | 27.96 ms | 36.24 ms | 39.48 ms |
+| Action | Median | P95 |
+|---|---:|---:|
+| English letter | 64.15 ms | 82.30 ms |
+| English Backspace | 27.50 ms | 36.07 ms |
+| Nepali letter | 62.65 ms | 74.87 ms |
+| Nepali Backspace | 27.96 ms | 36.24 ms |
 
-The test repeated `k`, `a`, Backspace, Backspace at a target interval of 180 ms. Timing starts at simulated touch-down and ends when the editor draws the expected text. Letters register on release, so their times include a 35 ms simulated press. Backspace registers immediately on touch-down. Display presentation time is excluded.
+> **Timing limits** · This short repeated sequence measured touch-down to editor draw. It does not measure spelling accuracy, sustained typing, the latest build or Galaxy S23 performance.
 
-The median describes a typical tap. The 95th percentile shows how long 95% of measured actions took or less. A longer finger press, emulator scheduling, keyboard updates and the receiving app's drawing work can all affect the delay. This test cannot tell which caused a particular pause.
+<!-- typing-summary:end -->
 
-- **Setup screen** opened in 3,222 ms on the first observed cold launch after updating. Three further cold launches took 956, 568 and 427 ms. First keyboard opening was not measured.
-- **Memory** was 27.75 MiB proportional set size in one process snapshot three seconds after opening the test editor. Peak usage is unknown.
-- **Signed test APK** was 28.75 KiB. Screenshots are stored outside the app resources.
+<!-- checks:start -->
+
+**Local checks · 2026-12-17 UTC** — 1637 alphabet cases, 122 focused checks, 429652 synthetic assertions and 17 storage checks passed. The test APK passed signing and packaged manifest checks. Independent security review remains pending.
+
+<!-- checks:end -->
 
 ## Build on Windows
 
@@ -61,7 +285,7 @@ Use PowerShell 7, JDK 17 and the Android SDK. The tested toolchain uses SDK Plat
 ./build.ps1
 ```
 
-The checks run synthetic typing, editing and stress cases and verify Android registration. They need only the JDK and PowerShell. The build reruns them, compiles the Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required.
+The checks include 1,637 mandatory Nepali tap sequences, synthetic editing and stress tests, encrypted storage checks and Android registration checks. They need only the JDK and PowerShell. The build reruns them, compiles the Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required.
 
 ## Try it on Android
 

@@ -1,5 +1,6 @@
 /.rea-local/
 /.agents/
+/graphify-out/
 /.codex/config.toml
 /inputs/
 /reports/
@@ -14,6 +15,7 @@ local.properties
 /out/
 /.codex/
 /docs/
+/audit.md
 /AGENTS.md
 /REA.md
 /requirements.md
@@ -28,3 +30,9 @@ local.properties
 *.idsig
 *.pem
 *.p12
+
+# Private project notes and measurements. Only the root README is shared.
+*.[mM][dD]
+*.markdown
+!/README.md
+/releases/

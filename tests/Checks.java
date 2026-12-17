@@ -113,6 +113,37 @@ class Checks {
         eq("Enable Amit Keyboard", Engine.setupStep(false,false));
         eq("Choose Amit Keyboard", Engine.setupStep(true,false));
         eq("Try your keyboard", Engine.setupStep(true,true));
+        Engine personal = new Engine();
+        eq("-1", ""+personal.learn("नेपाली"));
+        personal.personalize(true);
+        eq("नेपाल",personal.choices("nep")[2]);
+        int id=personal.learn("नेपाली");
+        eq("true",""+(id>=0));
+        eq("नेपाली",personal.choices("nep")[2]);
+        eq("नेप",personal.choices("nep")[1]);
+        eq("NeP",personal.choices("NeP")[0]);
+        eq("-1",""+personal.learn("NeP"));
+        eq("-1",""+personal.learn("१२५"));
+        eq("-1",""+personal.learn("अज्ञातशब्द"));
+        personal.personalize(false);
+        eq("नेपाल",personal.choices("nep")[2]);
+        personal.personalize(true);
+        for(int i=0;i<150;i++) personal.learn("नेपाली");
+        eq("127",""+personal.count(id));
+        personal.personalize(false);
+        personal.personalize(true);
+        personal.restore(id,12);
+        eq("नेपाली",personal.choices("nep")[2]);
+        personal.restore(id,0);
+        eq("नेपाल",personal.choices("nep")[2]);
+        eq("false",""+Engine.mayLearn(1,0x1000000,true));
+        eq("false",""+Engine.mayLearn(0x81,0,true));
+        eq("false",""+Engine.mayLearn(1,0,false));
+        eq("true",""+Engine.mayLearn(1,0,true));
+        eq("।", String.valueOf(Engine.fullStop(Engine.NE,true,false)));
+        eq(".", String.valueOf(Engine.fullStop(Engine.EN,true,false)));
+        eq(".", String.valueOf(Engine.fullStop(Engine.NE,false,false)));
+        eq(".", String.valueOf(Engine.fullStop(Engine.NE,true,true)));
         System.out.println(count + " checks passed");
     }
 }
