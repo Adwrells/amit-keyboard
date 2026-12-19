@@ -326,7 +326,7 @@ public final class Keyboard extends InputMethodService {
         if (!more) expanded = false;
         if (alternatives != null) alternatives.setVisibility(expanded ? View.VISIBLE : View.GONE);
         if (menu != null) {
-            menu.setText(themes ? "×" : more ? (expanded ? "⌃" : "⌄") : "◐");
+            icon(menu, themes ? Icon.CLOSE : more ? (expanded ? Icon.LESS : Icon.MORE) : Icon.THEME, colors.ink);
             menu.setContentDescription(themes ? "Close themes" : more ?
                     (expanded ? "Fewer suggestions" : "More suggestions") : "Themes");
         }
@@ -362,6 +362,13 @@ public final class Keyboard extends InputMethodService {
         boolean dark = colors == Palette.GLASS_DARK;
         if (pressed) fill = dark ? 0x4dffffff : 0x33000000;
         return fill == colors.base ? shape(0, 0) : new Glass(fill, dark, dp(12), dp(1));
+    }
+
+    private Button icon(Button button, String lines, int color) {
+        // An empty single-line button scrolls its foreground out of view.
+        button.setSingleLine(false);
+        button.setForeground(new Icon(lines, color, dp(24)/24f));
+        return button;
     }
 
     private Button key(LinearLayout row, String label, float weight, int fill, Runnable action) {
@@ -475,13 +482,15 @@ public final class Keyboard extends InputMethodService {
         middle.setPadding(dp(20), 0, dp(20), 0);
         letters(middle, !symbols ? "asdfghjkl" : moreSymbols ? "\\_=₹€£°×÷" : "@#$%&-+()/");
         LinearLayout lower = row();
-        key(lower, !symbols ? "⇧" : moreSymbols ? "?123" : "=\\<", 1.5f, shift ? colors.accent : colors.tone, () -> {
+        Button left = key(lower, !symbols ? "" : moreSymbols ? "?123" : "=\\<", 1.5f, shift ? colors.accent : colors.tone, () -> {
             if (symbols) moreSymbols = !moreSymbols;
             else shift = !shift;
             render();
-        }).setContentDescription(!symbols ? "Shift" : moreSymbols ? "Numbers and symbols" : "More symbols");
+        });
+        if (!symbols) icon(left, Icon.SHIFT, shift ? colors.onAccent : colors.ink);
+        left.setContentDescription(!symbols ? "Shift" : moreSymbols ? "Numbers and symbols" : "More symbols");
         letters(lower, !symbols ? "zxcvbnm" : moreSymbols ? "“”‘’–•…" : "*\"':;!?");
-        Button delete = key(lower, "⌫", 1.5f, colors.tone, this::erase);
+        Button delete = icon(key(lower, "", 1.5f, colors.tone, this::erase), Icon.DELETE, colors.ink);
         delete.setContentDescription("Delete");
         delete.setOnTouchListener(this::deleteTouch);
         LinearLayout bottom = row();
@@ -499,13 +508,11 @@ public final class Keyboard extends InputMethodService {
         });
         punctuation = key(bottom, ".", 1, colors.key, () -> type(Engine.fullStop(mode, allowed, symbols)));
         updateSpace();
-        Button enter = key(bottom, "↵", 1.6f, colors.accent, () -> {
+        Button enter = key(bottom, "", 1.6f, colors.accent, () -> {
             finishWord();
             if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
         });
-        enter.setContentDescription("Enter");
-        enter.setAutoSizeTextTypeWithDefaults(0);
-        enter.setTextSize(28);
+        icon(enter, Icon.ENTER, colors.onAccent).setContentDescription("Enter");
         refresh();
     }
 }
