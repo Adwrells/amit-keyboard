@@ -1,22 +1,41 @@
-# Amit Keyboard
+# 🇳🇵 Introducing Amit Keyboard v0.2.0
 
-An offline Android keyboard for English and Romanized Nepali. Type `namaste` on a familiar QWERTY layout to compose **नमस्ते**, or tap the original spelling to keep it in Latin letters.
+[![Amit Keyboard for Android. A 58.4 KB offline keyboard showing the Roman spelling batau and Nepali choices बताऊ and बताउ.](screenshots/introduction.png)](screenshots/features.png)
+
+Type **English and Nepali** on one familiar QWERTY layout. Try `namaste` for **नमस्ते**, or tap the original spelling to keep it in English. Everything works offline, with no ads, tracking or bloatware.
 
 <!-- release:start -->
 
-**[Download Amit Keyboard v0.2.0 for Android](https://github.com/Adwrells/amit-keyboard/releases/download/v0.2.0/Amit-Keyboard-0.2.0.apk)** · 58,384 bytes · Android 8.0+
+**[Download v0.2.0 for Android](https://github.com/Adwrells/amit-keyboard/releases/download/v0.2.0/Amit-Keyboard-0.2.0.apk)** · 58.4 KB APK · Android 8.0+
 
 [Release notes](https://github.com/Adwrells/amit-keyboard/releases/tag/v0.2.0) · [SHA-256 checksum](https://github.com/Adwrells/amit-keyboard/releases/download/v0.2.0/SHA256SUMS.txt) · [All releases](https://github.com/Adwrells/amit-keyboard/releases)
 
 <!-- release:end -->
 
-## What changed in v0.2.0
+[Typing guide](#typing-guide) · [Letter tables](#nepali-alphabet) · [Screenshots](#screenshots) · [Feature poster](screenshots/features.png) · [Build instructions](#build-on-windows)
 
-The keyboard now uses Rust for basic phonetic conversion on supported Android devices. Java handles Android input, spelling exceptions, suggestions and fallback conversion. The updated setup screen groups prediction controls together.
+## At a glance
+
+| | What you get |
+| --- | --- |
+| 🇳🇵 **Smart typing** | Live Devanagari conversion, 11 vowels, 33 base consonants, half letters, conjuncts and both Latin and Nepali digits. Expand the suggestion strip to see more readings. |
+| 💬 **Word choices** | Syllable and context suggestions work independently. Opt in to rank alternatives by how often you select them. |
+| 🦀 **Lightweight design** | Rust handles basic phonetics with a Java fallback. No third-party runtime dependencies. Choose Light, Dark or AMOLED. |
+| ⌨️ **Quick controls** | Hold Space to switch languages, slide on Space to move the cursor, or hold Backspace to keep deleting. |
+| 🔒 **Privacy** | No internet permission or cloud processing. Password fields bypass predictions. Optional learning uses SHA-256 word identifiers and AES-GCM encryption for counts, with the key in Android Keystore. Reset learning anytime. |
+
+### What we tested
+
+| Internal check | Result |
+| --- | --- |
+| Rust and Java on the Android emulator | 25,000 matching conversions |
+| Typing and editing | 431,045 synthetic assertions and 1,759 Nepali alphabet cases passed |
+| Encrypted storage | 17 checks passed, including rejection of wrong keys and tampered data |
+| Downloaded APK | SHA-256, APK signature and signing certificate verified |
+
+These are project tests. Independent security review is still pending. [See the test conditions](#performance) or [share feedback](https://github.com/Adwrells/amit-keyboard/issues).
 
 **Switching from a test build?** The new APK uses a different signing key. Uninstalling the old test build removes local preferences and learned counts. Enable and select Amit Keyboard again after installing.
-
-[Typing examples](#typing-guide) · [Letter and key tables](#nepali-alphabet) · [Prediction settings](#prediction-settings) · [Build instructions](#build-on-windows)
 
 ## Screenshots
 
@@ -117,7 +136,7 @@ Tap **।** beside Space to end a sentence in Romanized Nepali, as in **म घ�
 | ओ | `o` | ◌ो | को | `ko` |
 | औ | `au` | ◌ौ | कौ | `kau` |
 
-A bare `k` gives क. Adding `a` gives का. The short i mark appears to the left in कि even though you tap `k` before `i`.
+क and ख are consonants (व्यञ्जन). The Roman labels are keyboard taps. Type `k` for क or `kh` for ख. Adding `a` gives का or खा with the vowel sign ा. The short i mark appears to the left in कि even though you tap `k` before `i`.
 
 ### व्यञ्जनवर्ण · 33 basic consonants
 
