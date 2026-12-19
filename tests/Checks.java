@@ -38,7 +38,10 @@ class Checks {
         eq("नेपाल", e.choices("nepal")[1]);
         for (int type : new int[]{0, 0x81, 0x91, 0xe1, 0x12, 2, 0x80001})
             eq("false", String.valueOf(Engine.compose(type)));
-        eq("true", String.valueOf(Engine.compose(1)));
+        for (int type : new int[]{1, 0x31, 0x41, 0x51, 0x61, 0x71, 0xa1, 0xb1, 0x280a1})
+            eq("true", String.valueOf(Engine.compose(type)));
+        for (int type : new int[]{0xd1, 0x800a1, 3, 4})
+            eq("false", String.valueOf(Engine.compose(type)));
         eq("Light", Palette.read(null).label);
         eq("Dark", Palette.read("Dark").label);
         eq("ff000000", Integer.toHexString(Palette.read("AMOLED").base));

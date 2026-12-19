@@ -330,9 +330,21 @@ final class Engine {
         return EN.equals(saved) ? NE : EN;
     }
 
-    // Android inputType: allow plain text and short/long messages only.
+    // Android inputType: allow prose fields. Passwords, URIs and email addresses stay Latin.
     static boolean compose(int type) {
-        int kind = type & 0xfff;
-        return (type & 0x80000) == 0 && (kind == 1 || kind == 0x41 || kind == 0x51);
+        if ((type & 0x80000) != 0) return false;
+        switch (type & 0xfff) {
+            case 0x01: // plain text
+            case 0x31: // email subject
+            case 0x41: // short message
+            case 0x51: // long message
+            case 0x61: // person name
+            case 0x71: // postal address
+            case 0xa1: // text field on a web page
+            case 0xb1: // list filter
+                return true;
+            default:
+                return false;
+        }
     }
 }
