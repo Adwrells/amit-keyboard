@@ -115,7 +115,7 @@ public final class Keyboard extends InputMethodService {
     private LinearLayout panel;
     private Palette colors;
     private String mode;
-    private boolean shift, symbols, themes, allowed;
+    private boolean shift, symbols, moreSymbols, themes, allowed;
 
     private SharedPreferences prefs() {
         return getSharedPreferences("appearance", MODE_PRIVATE);
@@ -207,7 +207,7 @@ public final class Keyboard extends InputMethodService {
         allowed = Engine.compose(info.inputType);
         loadFeedback(info);
         symbols = (info.inputType & 15) == 2 || (info.inputType & 15) == 3;
-        shift = themes = false;
+        shift = themes = moreSymbols = false;
         if (panel != null) render();
     }
 
@@ -458,23 +458,24 @@ public final class Keyboard extends InputMethodService {
                 slots[i].setAutoSizeTextTypeUniformWithConfiguration(11, 19, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
             }
         }
-        letters(row(), symbols ? "1234567890" : "qwertyuiop");
+        letters(row(), !symbols ? "qwertyuiop" : moreSymbols ? "~`|^<>{}[]" : "1234567890");
         LinearLayout middle = row();
         middle.setPadding(dp(20), 0, dp(20), 0);
-        letters(middle, symbols ? "@#$%&-+()" : "asdfghjkl");
+        letters(middle, !symbols ? "asdfghjkl" : moreSymbols ? "\\_=₹€£°×÷" : "@#$%&-+()/");
         LinearLayout lower = row();
-        key(lower, symbols ? "/" : "⇧", 1.5f, shift ? colors.accent : colors.tone, () -> {
-            if (symbols) type('/');
-            else { shift = !shift; render(); }
-        }).setContentDescription(symbols ? "Slash" : "Shift");
-        letters(lower, symbols ? "!?':;_=" : "zxcvbnm");
+        key(lower, !symbols ? "⇧" : moreSymbols ? "?123" : "=\\<", 1.5f, shift ? colors.accent : colors.tone, () -> {
+            if (symbols) moreSymbols = !moreSymbols;
+            else shift = !shift;
+            render();
+        }).setContentDescription(!symbols ? "Shift" : moreSymbols ? "Numbers and symbols" : "More symbols");
+        letters(lower, !symbols ? "zxcvbnm" : moreSymbols ? "“”‘’–•…" : "*\"':;!?");
         Button delete = key(lower, "⌫", 1.5f, colors.tone, this::erase);
         delete.setContentDescription("Delete");
         delete.setOnTouchListener(this::deleteTouch);
         LinearLayout bottom = row();
         key(bottom, symbols ? "ABC" : "?123", 1.6f, colors.tone, () -> {
             symbols = !symbols;
-            shift = false;
+            shift = moreSymbols = false;
             render();
         });
         key(bottom, ",", 1, colors.key, () -> type(','));
