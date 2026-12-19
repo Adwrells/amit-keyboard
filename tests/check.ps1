@@ -3,7 +3,7 @@ Push-Location "$PSScriptRoot/.."
 try {
     New-Item -ItemType Directory -Force out | Out-Null
     $jdk = if ($env:JAVA_HOME) { "$env:JAVA_HOME/bin/" } else { "" }
-    & "${jdk}javac" --release 8 -encoding UTF-8 -d out src/Engine.java src/Palette.java src/FrequencyTable.java src/FeatureBucket.java src/FrequencyCsv.java tests/CryptoChecks.java tests/Checks.java tests/Stress.java tests/Alphabet.java
+    & "${jdk}javac" --release 8 -encoding UTF-8 -d out src/NativeEngine.java src/Engine.java tests/NativeChecks.java src/SuggestionAdapter.java src/FrequencyRanker.java src/ContextRanker.java src/SyllableSuggestions.java src/Palette.java src/FrequencyTable.java src/FeatureBucket.java src/FrequencyCsv.java tests/CryptoChecks.java tests/Checks.java tests/Stress.java tests/Alphabet.java
     if ($LASTEXITCODE) { throw 'Compilation failed' }
     & "${jdk}java" -cp out amit.keyboard.Alphabet
     if ($LASTEXITCODE) { throw 'Mandatory Nepali alphabet checks failed' }

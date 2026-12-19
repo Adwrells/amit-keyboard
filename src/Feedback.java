@@ -73,7 +73,7 @@ final class Feedback {
                     });
                 }
                 if(ready!=null) {
-                    byte[] snapshot=Engine.snapshot(table);
+                    byte[] snapshot=FrequencyRanker.snapshot(table);
                     main.post(()->{
                         if(revision==generation) ready.accept(snapshot);
                     });

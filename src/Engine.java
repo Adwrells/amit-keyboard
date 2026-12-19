@@ -3,17 +3,18 @@ package amit.keyboard;
 import java.util.Locale;
 
 final class Engine {
+    private final SuggestionAdapter suggestions=new SuggestionAdapter(this::convert);
     private static final String LETTERS = "abcdefghijklmnopqrstuvwxyz";
     private static final String MAP = "अबचदएफगहइजकलमनओपकरसतउववकयज";
-    private static final String[] PAIRS = {"kh","gh","ch","jh","th","dh","ph","bh","sh","aa","ee","oo","ai","au"};
-    private static final String SOUNDS = "खघछझथधफभशआईऊऐऔ";
+    private static final String[] PAIRS = {"kh","gh","ch","jh","th","dh","ph","bh","sh","aa","ee","oo","ai","au","ii","uu"};
+    private static final String SOUNDS = "खघछझथधफभशआईऊऐऔईऊ";
     private static final String VOWELS = "अआइईउऊएऐओऔ";
     private static final String MARKS = "ाािीुूेैोौ";
     // Whole-syllable shortcuts avoid reinterpreting doubled letters inside words.
     private static final String[] SPECIAL = {"tth","ddh","ksh","gy","ng","ny","tt","dd","nn","ss"};
     private static final String[] BASE = {"ठ","ढ","क्ष","ज्ञ","ङ","ञ","ट","ड","ण","ष"};
-    private static final String[] ENDING = {"","a","aa","i","ee","u","oo","e","ai","o","au"};
-    private static final String[] SIGN = {"","ा","ा","ि","ी","ु","ू","े","ै","ो","ौ"};
+    private static final String[] ENDING = {"","a","aa","i","ee","u","oo","e","ai","o","au","ii","uu"};
+    private static final String[] SIGN = {"","ा","ा","ि","ी","ु","ू","े","ै","ो","ौ","ी","ू"};
 
     String convert(String input) {
         String s = input.toLowerCase(Locale.ROOT);
@@ -26,9 +27,11 @@ final class Engine {
                 return left + "्" + convert(s.substring(join+2));
         }
         if (s.equals("namaste")) return "नमस्ते";
-        if (s.equals("rri")) return "ऋ";
-        if (s.endsWith("rri") && s.length()>3)
-            return convert(s.substring(0,s.length()-3))+"ृ";
+        if (s.endsWith("rri") && s.length()>3) {
+            String left = convert(s.substring(0,s.length()-3));
+            char last = left.charAt(left.length()-1);
+            return left + (last >= 'क' && last <= 'ह' ? "ृ" : "ऋ");
+        }
         if (s.length()>2 && s.charAt(s.length()-2)=='x') {
             int mark="mnhv".indexOf(s.charAt(s.length()-1));
             if(mark>=0) return convert(s.substring(0,s.length()-2))+"ंँः्".charAt(mark);
@@ -41,9 +44,29 @@ final class Engine {
                         return BASE[i]+SIGN[j];
             }
         }
+        String result = NativeEngine.basic(s);
+        return result != null ? result : basicJava(s);
+    }
+
+    static String basicJava(String s) {
         StringBuilder out = new StringBuilder();
         boolean consonant = false;
         for (int i = 0; i < s.length(); i++) {
+            if (s.startsWith("rri", i)) {
+                out.append(consonant ? 'ृ' : 'ऋ');
+                consonant = false;
+                i += 2;
+                continue;
+            }
+            // Keep a conjunct intact when the next syllable extends the word.
+            boolean ksh = s.startsWith("ksh", i);
+            if (ksh || s.startsWith("gy", i)) {
+                if (consonant) out.append('्');
+                out.append(ksh ? "क्ष" : "ज्ञ");
+                consonant = true;
+                i += ksh ? 2 : 1;
+                continue;
+            }
             char c = s.charAt(i);
             int index = LETTERS.indexOf(c);
             if (index < 0) {
@@ -77,6 +100,7 @@ final class Engine {
         {"hami","हामी"}, {"timi","तिमी"}, {"tapai","तपाईं"}, {"ramro","राम्रो"},
         {"cha","छ"}, {"chha","छ"}, {"chu","छु"}, {"chhu","छु"}, {"huncha","हुन्छ"},
         {"pani","पानी","पनि"}, {"paani","पानी"},
+        {"piunu","पिउनु"},
         {"kaha","कहाँ"}, {"kaam","काम"}, {"aja","आज"}, {"aaja","आज"},
         {"bholi","भोलि"}, {"bhayo","भयो"}, {"maya","माया"}, {"hijo","हिजो"},
         {"kasto","कस्तो"}, {"kasari","कसरी"}, {"kina","किन"}, {"ahile","अहिले"},
@@ -94,12 +118,18 @@ final class Engine {
         {"khana","खाना"}, {"khaye","खाएँ","खाए"}, {"khanu","खानु"},
         {"kati","कति"}, {"kahile","कहिले"},
         {"aau","आऊ"}, {"aunu","आउनु"}, {"jaane","जाने"}, {"jaanu","जानु"},
+        {"batau","बताऊ"}, {"bataau","बताऊ"},
         {"sabai","सबै"}, {"sanga","सँग"}, {"dai","दाइ"}, {"didi","दिदी"},
         {"bhai","भाइ"}, {"bahini","बहिनी"}, {"buwa","बुवा"}, {"aama","आमा"},
         {"bihana","बिहान"}, {"beluka","बेलुका"}, {"samaya","समय"},
         {"feri","फेरि"}, {"aba","अब"}, {"ani","अनि"}, {"tara","तर"},
         {"thaha","थाहा"}, {"hajur","हजुर"}, {"hajurko","हजुरको"},
-        {"ramri","राम्री"}, {"mitho","मिठो"}, {"khusi","खुसी"}, {"school","स्कूल"}
+        {"ramri","राम्री"}, {"mitho","मिठो"}, {"khusi","खुसी"}, {"school","स्कूल"},
+        {"kaksha","कक्षा"}, {"kakshaa","कक्षा"}, {"tribhuj","त्रिभुज"},
+        {"shri","श्री","श्रि"}, {"yuddha","युद्ध"}, {"kripa","कृपा"},
+        {"rishi","ऋषि"}, {"karma","कर्म"}, {"prapta","प्राप्त"},
+        {"swachchha","स्वच्छ"}, {"suraksha","सुरक्षा"}, {"ram","राम"},
+        {"ri","रि","ऋ"}, {"kri","क्रि","कृ"}, {"am","अम","अं"}, {"ah","अह","अः"}
     };
 
     // Only references are indexed. Preserve vocabulary order within each bucket.
@@ -140,94 +170,41 @@ final class Engine {
 
     // The editor and strip share a read-only result for the active token only.
     private String[] active;
-    private boolean followsPronoun;
-    private java.util.Map<String,Integer> ids;
-    private byte[] counts;
-    private static final class Vocabulary {
-        static final java.util.Map<String,Integer> ids=new java.util.HashMap<>();
-        static {
-            for (String[] row : WORDS)
-                for (int i=1; i<row.length; i++) ids.putIfAbsent(row[i], ids.size());
-        }
-    }
-
-    static byte[] snapshot(FrequencyTable table) throws java.security.GeneralSecurityException {
-        byte[] result=new byte[Vocabulary.ids.size()];
-        for (java.util.Map.Entry<String,Integer> item : Vocabulary.ids.entrySet())
-            result[item.getValue()]=(byte)table.count(item.getKey());
-        return result;
-    }
+    static String[][] vocabulary() { return WORDS; }
 
     static boolean mayLearn(int type, int options, boolean optedIn) {
-        // Android IME_FLAG_NO_PERSONALIZED_LEARNING.
         return optedIn && compose(type) && (options & 0x01000000) == 0;
     }
 
-    int vocabularySize() { return counts == null ? 0 : counts.length; }
-    int count(int id) { return counts[id]; }
-    void restore(int id, int value) {
-        if (id<0 || id>=vocabularySize()) return;
-        counts[id] = (byte)Math.max(0, Math.min(127, value));
-        active = null;
-    }
-
-    void personalize(boolean enabled) {
-        active = null;
-        if (!enabled) {
-            ids = null;
-            counts = null;
-        } else if (ids == null) {
-            ids = Vocabulary.ids;
-            counts = new byte[ids.size()];
-        }
-    }
-
-    int learn(String reading) {
-        Integer id = ids == null ? null : ids.get(reading);
-        if (id == null) return -1;
-        if (counts[id] < 127) counts[id]++;
-        active = null;
-        return id;
-    }
-
-    String knownWord(int id) {
-        for (java.util.Map.Entry<String,Integer> item : Vocabulary.ids.entrySet())
-            if(item.getValue()==id) return item.getKey();
-        throw new IllegalArgumentException();
-    }
-
-    private int score(String value) {
-        Integer id = ids.get(value);
-        return id == null ? 0 : counts[id];
-    }
-
-    private String[] reorder(String[] list) {
-        if (counts == null) return list;
-        // Stable insertion sort on at most four alternatives. Protect Latin and Space.
-        for (int i=3; i<list.length; i++) {
-            String value = list[i];
-            int weight = score(value);
-            int j = i;
-            while (j>2 && weight>score(list[j-1])) {
-                list[j]=list[j-1];
-                j--;
-            }
-            list[j]=value;
-        }
-        return list;
-    }
+    void syllables(boolean enabled) { suggestions.syllables(enabled); active=null; }
+    void context(boolean enabled) { suggestions.context.enable(enabled); active=null; }
+    void personalize(boolean enabled) { suggestions.frequency.personalize(enabled); active=null; }
+    int vocabularySize() { return suggestions.frequency.vocabularySize(); }
+    int count(int id) { return suggestions.frequency.count(id); }
+    void restore(int id,int value) { suggestions.frequency.restore(id,value); active=null; }
+    int learn(String word) { active=null; return suggestions.frequency.learn(word); }
+    String knownWord(int id) { return suggestions.frequency.knownWord(id); }
 
     String[] choices(String s) {
-        if (!s.equals(raw) || s.isEmpty()) return reorder(rank(s));
-        if (active == null) {
-            active = rank(s);
-            if (followsPronoun && "pani".equalsIgnoreCase(s)) {
-                active[1] = "पनि";
-                active[2] = "पानी";
-            }
-            reorder(active);
-        }
+        if (!s.equals(raw) || s.isEmpty()) return suggestions.order(s,rank(s),false);
+        if (active == null) active=suggestions.order(s,rank(s),true);
         return active;
+    }
+    private static final String PLAIN_BASES="तथदधनस";
+    private static final String[] MARKED_BASES={"ट","ठ","ड","ढ","णङञ","शष"};
+
+    private static int suggestSyllable(String input,String best,String[] result,int size) {
+        if(best.isEmpty() || best.length()>2) return size;
+        int index=PLAIN_BASES.indexOf(best.charAt(0));
+        if(index<0 || (best.length()==2 && MARKS.indexOf(best.charAt(1))<0)) return size;
+        // A trailing single a can be the inherent vowel in a Roman letter name.
+        boolean inherent=best.endsWith("ा") && !input.endsWith("aa");
+        if(inherent) size=add(result,size,best.substring(0,1));
+        String suffix=inherent ? "" : best.substring(1);
+        String variants=MARKED_BASES[index];
+        for(int i=0;i<variants.length();i++)
+            size=add(result,size,variants.charAt(i)+suffix);
+        return size;
     }
 
     private String[] rank(String s) {
@@ -247,10 +224,36 @@ final class Engine {
             break;
         }
         boolean exact = size > 1;
+        // Nasal variants can occupy every remaining slot. Keep word completions
+        // such as ne → नेपाल ahead of these when a vowel mark is present.
+        boolean deferNasals = !exact && best.startsWith("न") && best.length()==2 && !best.endsWith("ा");
         // A partial match must never replace the user's current word on Space.
         if (!exact) {
             size = add(result, size, best);
             if (best.equals("अ")) size = add(result, size, "आ");
+            // Plain QWERTY alternatives for diacritics such as kṣa, śrī and jña.
+            // Keep the direct reading in slot one so Space remains predictable.
+            switch (input) {
+                case "r": size = add(result,size,"ऋ"); break;
+                case "i": size = add(result,size,"ई"); break;
+                case "u": size = add(result,size,"ऊ"); break;
+                case "ksa":
+                case "ksha":
+                    size = add(result, size, "क्ष");
+                    size = add(result, size, "क्षा");
+                    break;
+                case "jn":
+                case "jna":
+                    size = add(result, size, "ज्ञ");
+                    break;
+                case "sri":
+                case "srii":
+                    size = add(result, size, "श्री");
+                    break;
+                default:
+                    if (!deferNasals) size = suggestSyllable(input,best,result,size);
+                    if (best.contains("क्स")) size = add(result, size, best.replace("क्स","क्ष"));
+            }
         }
         if (size < 4) {
             for (int extra = 1; extra <= 6 && size < 6; extra++) {
@@ -259,6 +262,7 @@ final class Engine {
                         size = add(result, size, word[1]);
                 }
             }
+            if (deferNasals) size = suggestSyllable(input,best,result,size);
             if (!exact && input.length() >= 4 && size < 6) {
                 for (int delta = 0; delta <= 1; delta++) {
                     for (String[] word : WORDS)
@@ -269,18 +273,17 @@ final class Engine {
             size = add(result, size, best);
             if (best.endsWith("ा")) size = add(result, size, best.substring(0,best.length()-1));
         }
-        return java.util.Arrays.copyOf(result, size);
+        return suggestions.combine(input,java.util.Arrays.copyOf(result, size));
     }
     String raw = "";
 
     String key(char c, boolean nepali) {
         if (!nepali) return String.valueOf(c);
         if (spaced) {
-            // Keep one context bit, never the previous text or an editor history.
+            // Retain only a temporary cue for the next token.
             String previous = pick(1).trim();
             reset();
-            followsPronoun = previous.equals("म") || previous.equals("तिमी")
-                    || previous.equals("हामी") || previous.equals("तपाईं");
+            suggestions.context.after(previous);
         }
         raw += c;
         active = null;
@@ -296,7 +299,7 @@ final class Engine {
     boolean spaced;
 
     void reset() {
-        followsPronoun = false;
+        suggestions.context.clear();
         active = null;
         raw = "";
         spaced = false;

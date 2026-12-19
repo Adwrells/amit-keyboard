@@ -51,6 +51,39 @@ public final class Setup extends Activity {
     private int step = -1;
     private final View[] progress = new View[3];
     private LinearLayout root;
+    private final android.database.ContentObserver inputChanges =
+        new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+            @Override public void onChange(boolean selfChange) { update(); }
+        };
+
+    private LinearLayout card(int gap) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(18),dp(16),dp(18),dp(18));
+        box.setBackground(rounded(colors.key,24));
+        add(box,gap);
+        return box;
+    }
+
+    private void rule() {
+        View rule=new View(this);
+        rule.setBackgroundColor(colors.tone);
+        LinearLayout.LayoutParams line=new LinearLayout.LayoutParams(-1,dp(1));
+        line.topMargin=dp(14);
+        page.addView(rule,line);
+    }
+
+    private void predictionOption(PredictionSettings setting, String hint) {
+        Switch control=new Switch(this);
+        control.setText(setting.label);
+        control.setTextColor(colors.ink);
+        control.setTextSize(17);
+        control.setMinHeight(dp(48));
+        control.setChecked(setting.enabled(this));
+        control.setOnCheckedChangeListener((button,enabled)->setting.set(this,enabled));
+        add(control,12);
+        label(hint,14,0,false);
+    }
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
@@ -92,14 +125,23 @@ public final class Setup extends Activity {
         if(colors==Palette.LIGHT) scroll.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         page=new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(24),dp(28),dp(24),dp(30));
+        page.setPadding(dp(18),dp(18),dp(18),dp(30));
         page.setFocusableInTouchMode(true);
         scroll.addView(page);
         ImageView icon=new ImageView(this);
         icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
-        page.addView(icon,dp(68),dp(68));
-        label("Amit Keyboard",32,14,true);
-        label("Typing language",16,12,true);
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(icon,dp(52),dp(52));
+        TextView title=new TextView(this);
+        title.setText("Amit Keyboard");
+        title.setTextColor(colors.ink);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextSize(26);
+        title.setPadding(dp(12),0,0,0);
+        header.addView(title);
+        add(header,0);
+        label("Typing language",16,20,true);
         LinearLayout languages=new LinearLayout(this);
         languages.setBackground(rounded(colors.tone,28));
         languages.setPadding(dp(2),dp(2),dp(2),dp(2));
@@ -107,12 +149,7 @@ public final class Setup extends Activity {
         nepali=languageButton(languages,Engine.NE,3);
         add(languages,8);
         root=page;
-        LinearLayout card=new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(20),dp(20),dp(20),dp(20));
-        card.setBackground(rounded(colors.key,28));
-        add(card,24);
-        page=card;
+        page=card(16);
         LinearLayout track=new LinearLayout(this);
         for(int i=0;i<3;i++) {
             progress[i]=new View(this);
@@ -121,11 +158,11 @@ public final class Setup extends Activity {
             track.addView(progress[i],cell);
         }
         add(track,0);
-        status=label("",13,18,true);
+        status=label("",12,12,true);
         status.setTextColor(colors.accent);
         status.setLetterSpacing(.1f);
-        heading=label("",23,8,true);
-        detail=label("",16,8,false);
+        heading=label("",22,4,true);
+        detail=label("",15,6,false);
         action=new Button(this);
         action.setAllCaps(false);
         action.setTextSize(16);
@@ -134,7 +171,7 @@ public final class Setup extends Activity {
         action.setStateListAnimator(null);
         action.setMinHeight(dp(56));
         action.setOnClickListener(v->advance());
-        add(action,20);
+        add(action,14);
         practice=new EditText(this);
         practice.setHint("Try typing namaste");
         practice.setTextColor(colors.ink);
@@ -147,6 +184,15 @@ public final class Setup extends Activity {
         practice.setInputType(1);
         add(practice,14);
         page=root;
+        label("Suggestions",19,20,true);
+        page=card(8);
+        page.setPadding(dp(18),0,dp(18),dp(18));
+        predictionOption(PredictionSettings.SYLLABLES,
+            "Type batau to choose between बताऊ and बताउ.");
+        rule();
+        predictionOption(PredictionSettings.CONTEXT,
+            "After म, typing ga can suggest गर्छु.");
+        rule();
         SharedPreferences feedback=getSharedPreferences(Feedback.BUCKET.name,MODE_PRIVATE);
         Switch learn=new Switch(this);
         learn.setText("Learn from suggestion taps");
@@ -154,7 +200,7 @@ public final class Setup extends Activity {
         learn.setTextSize(17);
         learn.setMinHeight(dp(48));
         learn.setChecked(feedback.getBoolean("enabled",false));
-        add(learn,20);
+        add(learn,12);
         label("Reorder alternatives using encrypted counts of built-in words you select. Counts stay on this device. Turn off to clear them.",14,2,false);
         Button clear=new Button(this);
         clear.setText("Reset suggestions");
@@ -173,10 +219,13 @@ public final class Setup extends Activity {
             clear.setVisibility(enabled?View.VISIBLE:View.GONE);
         });
         add(clear,12);
-        label("Typing tips",19,24,true);
+        page=root;
+        label("Typing tips",19,20,true);
+        page=card(8);
         label("Hold Space and release to switch languages. Hold and slide left or right to move the cursor.",15,8,false);
         label("Hold Delete to erase several characters. Tap the arrow above the keys for more suggestions.",15,10,false);
         label("Works offline. Practice text is cleared when you leave this screen.",14,24,false);
+        page=root;
         setContentView(scroll);
         page.requestFocus();
     }
@@ -215,6 +264,8 @@ public final class Setup extends Activity {
     }
     @Override public void onStart() {
         super.onStart();
+        getContentResolver().registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.DEFAULT_INPUT_METHOD),false,inputChanges);
+        getContentResolver().registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_INPUT_METHODS),false,inputChanges);
         appearance.registerOnSharedPreferenceChangeListener(languageChanged);
         showLanguage();
     }
@@ -224,6 +275,7 @@ public final class Setup extends Activity {
         if(hasFocus && page!=null) update();
     }
     @Override public void onStop() {
+        getContentResolver().unregisterContentObserver(inputChanges);
         appearance.unregisterOnSharedPreferenceChangeListener(languageChanged);
         practice.setText("");
         super.onStop();

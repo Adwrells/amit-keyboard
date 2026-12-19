@@ -1,4 +1,4 @@
-param([string]$Sdk = $env:ANDROID_HOME, [switch]$ResolveOnly)
+param([string]$Sdk = $env:ANDROID_HOME, [switch]$ResolveOnly, [switch]$JavaOnly)
 $ErrorActionPreference = 'Stop'
 if (!$Sdk) { $Sdk = $env:ANDROID_SDK_ROOT }
 if (!$Sdk) { $Sdk = "$HOME/AppData/Local/Android/Sdk" }
@@ -31,7 +31,11 @@ try {
     Invoke-KeyboardTool "$tools/aapt2.exe" @('compile','--dir','res','-o',"$work/res.zip")
     Invoke-KeyboardTool "$tools/aapt2.exe" @('link','-I',$platform,'--manifest','AndroidManifest.xml','-o',"$work/base.apk","$work/res.zip")
     Invoke-KeyboardTool "${jdk}jar" @('uf',"$work/base.apk",'-C',$work.FullName,'classes.dex')
-    Invoke-KeyboardTool "$tools/zipalign.exe" @('-f','4',"$work/base.apk",'out/Amit-unsigned.apk')
+    if (!$JavaOnly) {
+        & ./native/build.ps1 $Sdk $work.FullName
+        Invoke-KeyboardTool "${jdk}jar" @('uf',"$work/base.apk",'-C',$work.FullName,'lib')
+    }
+    Invoke-KeyboardTool "$tools/zipalign.exe" @('-P','16','-f','4',"$work/base.apk",'out/Amit-unsigned.apk')
     Invoke-KeyboardTool "$tools/zipalign.exe" @('-c','4','out/Amit-unsigned.apk')
     'Built out/Amit-unsigned.apk'
 } finally { Pop-Location }

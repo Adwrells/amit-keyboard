@@ -136,12 +136,28 @@ public final class Keyboard extends InputMethodService {
         else updateSpace();
     };
 
+    private final SharedPreferences.OnSharedPreferenceChangeListener predictionChanged = (settings,key) -> {
+        if (settings == PredictionSettings.SYLLABLES.preferences(this)) {
+            engine.syllables(PredictionSettings.SYLLABLES.enabled(this));
+        } else {
+            if (panel!=null) finishWord();
+            engine.context(PredictionSettings.CONTEXT.enabled(this));
+        }
+        if (panel!=null) refresh();
+    };
+
     @Override public void onCreate() {
         super.onCreate();
         prefs().registerOnSharedPreferenceChangeListener(languageChanged);
+        for (PredictionSettings setting:PredictionSettings.values())
+            setting.preferences(this).registerOnSharedPreferenceChangeListener(predictionChanged);
+        engine.syllables(PredictionSettings.SYLLABLES.enabled(this));
+        engine.context(PredictionSettings.CONTEXT.enabled(this));
     }
 
     @Override public void onDestroy() {
+        for (PredictionSettings setting:PredictionSettings.values())
+            setting.preferences(this).unregisterOnSharedPreferenceChangeListener(predictionChanged);
         prefs().unregisterOnSharedPreferenceChangeListener(languageChanged);
         super.onDestroy();
     }

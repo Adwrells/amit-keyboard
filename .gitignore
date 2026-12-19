@@ -26,7 +26,6 @@ local.properties
 /tests/probe.*
 /tests/emulator.ps1
 /tests/sdk.ps1
-/res/values/colors.xml
 *.idsig
 *.pem
 *.p12

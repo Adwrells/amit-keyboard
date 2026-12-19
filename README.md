@@ -4,17 +4,25 @@ An offline Android keyboard for English and Romanized Nepali. Type `namaste` on 
 
 <!-- release:start -->
 
-**[Test release v0.1.0](https://github.com/Adwrells/amit-keyboard/releases/tag/v0.1.0) · 2026-12-17** — Type in English or Romanized Nepali, switch languages from the app or Space, and choose alternatives without a network connection.
+**[Download Amit Keyboard v0.2.0 for Android](https://github.com/Adwrells/amit-keyboard/releases/download/v0.2.0/Amit-Keyboard-0.2.0.apk)** · 58,384 bytes · Android 8.0+
 
-[All releases and change history](https://github.com/Adwrells/amit-keyboard/releases)
+[Release notes](https://github.com/Adwrells/amit-keyboard/releases/tag/v0.2.0) · [SHA-256 checksum](https://github.com/Adwrells/amit-keyboard/releases/download/v0.2.0/SHA256SUMS.txt) · [All releases](https://github.com/Adwrells/amit-keyboard/releases)
 
 <!-- release:end -->
 
+## What changed in v0.2.0
+
+The keyboard now uses Rust for basic phonetic conversion on supported Android devices. Java handles Android input, spelling exceptions, suggestions and fallback conversion. The updated setup screen groups prediction controls together.
+
+**Switching from a test build?** The new APK uses a different signing key. Uninstalling the old test build removes local preferences and learned counts. Enable and select Amit Keyboard again after installing.
+
+[Typing examples](#typing-guide) · [Letter and key tables](#nepali-alphabet) · [Prediction settings](#prediction-settings) · [Build instructions](#build-on-windows)
+
 ## Screenshots
 
-| Light · expanded suggestions | Dark | AMOLED |
+| Light | Dark | AMOLED |
 | --- | --- | --- |
-| ![Light keyboard showing घर and alternatives for ghar](screenshots/light.png) | ![Dark keyboard with Romanized Nepali on Space](screenshots/dark.png) | ![AMOLED keyboard with a black background](screenshots/amoled.png) |
+| ![Light keyboard showing batau, बताऊ and बताउ](screenshots/light.png) | ![Dark keyboard with Romanized Nepali on Space](screenshots/dark.png) | ![AMOLED keyboard with a black background](screenshots/amoled.png) |
 
 <details>
 <summary>See the three-step setup and practice field</summary>
@@ -23,13 +31,19 @@ An offline Android keyboard for English and Romanized Nepali. Type `namaste` on 
 
 </details>
 
-Captured on the Android emulator. The keyboard images are cropped to show the keys.
+Captured with v0.2.0 on the Android API 37 emulator. Each theme shows the same three choices for `batau`.
 
 ## Typing guide
 
 Open **Amit Keyboard → Typing language** and tap **English** or **Romanized Nepali**. The highlighted choice and Space label stay in sync. Your choice is saved for the next session.
 
 Check the label on **Space**. Hold it and release without moving to switch between English and Romanized Nepali. Tap each sequence from left to right. Use lowercase unless you want a capital letter in the Latin spelling.
+
+**No diacritics needed.** Type `Ksa` or `ks` and tap **क्ष**. Space alone keeps the direct reading (`Ksa` → क्सा). The same shortcut works in `ksi` → क्षि and `ksitij` → क्षितिज as suggestions. Type `s` for स, श or ष, `jna` for ज्ञ and `sri` for श्री. Expand the alternatives if needed. For direct input, use `ksh`, `gy` and `shrii`.
+
+For marked Roman letters, tap plain keys and choose the intended alternative. Try `t` → ट, `th` → ठ, `d` → ड, `dh` → ढ, `n` → ण / ङ / ञ, `i` → ई, `u` → ऊ and `r` → ऋ. The direct reading stays first. For example, `ti` keeps ति and offers टि. Exact dictionary words take priority.
+
+**Long vowels and alternate spellings.** Type `ii` or `ee` for ई and `uu` or `oo` for ऊ. The same endings work after consonants, as in `kii` → की and `kuu` → कू. For ऋ, कृ, अं and अः, use `rri`, `krri`, `axm` and `axh` directly or select the alternative after `ri`, `kri`, `am` and `ah`. Try `kshitij` → क्षितिज, `jigyasa` → जिज्ञासा, `gyan` → ज्ञान and `shrii` → श्री without spaces.
 
 ### Type hi, हि or हाइ
 
@@ -52,6 +66,7 @@ Space accepts the live reading and adds one space. To keep typing without adding
 | --- | --- | --- |
 | Hello | `namaste` | नमस्ते |
 | What’s up? | `ke` Space `chha` then `?123` and `?` | के छ? |
+| Tell me | `malai` Space `batau` or `bataau` | मलाई बताऊ |
 | Home | `ghar` | घर |
 | Friend | `sathi` | साथी |
 | Thank you | `dhanyabad` | धन्यवाद |
@@ -80,12 +95,11 @@ In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` 
 
 Tap **।** beside Space to end a sentence in Romanized Nepali, as in **म घर जान्छु।** Switch to `?123` for a dot. English keeps its usual period.
 
-[Open the full-size chart](screenshots/nepali-letters.png) or expand the tables below to look up a letter. These shortcuts are specific to Amit Keyboard.
+[Open the full-size chart](screenshots/nepali-letters.png) or use the tables below to look up a letter. These shortcuts are specific to Amit Keyboard.
 
 <img src="screenshots/nepali-letters.png" width="600" alt="Romanized Nepali key sequences for vowels, consonants, signs and joined letters">
 
-<details>
-<summary>Vowels, all 33 consonants, signs, conjuncts and digits</summary>
+
 
 ### स्वरवर्ण · Independent vowels
 
@@ -94,9 +108,9 @@ Tap **।** beside Space to end a sentence in Romanized Nepali, as in **म घ�
 | अ | `a` | Inherent vowel | क | `k` |
 | आ | `aa` | ◌ा | का | `ka` |
 | इ | `i` | ◌ि | कि | `ki` |
-| ई | `ee` | ◌ी | की | `kee` |
+| ई | `ee` or `ii` | ◌ी | की | `kee` or `kii` |
 | उ | `u` | ◌ु | कु | `ku` |
-| ऊ | `oo` | ◌ू | कू | `koo` |
+| ऊ | `oo` or `uu` | ◌ू | कू | `koo` or `kuu` |
 | ऋ | `rri` | ◌ृ | कृ | `krri` |
 | ए | `e` | ◌े | के | `ke` |
 | ऐ | `ai` | ◌ै | कै | `kai` |
@@ -158,13 +172,15 @@ Try `kxvss` → क्ष, `txvr` → त्र, `jxvny` → ज्ञ and `shxv
 | क्त | क् + त | `kt` |
 | क्क | क् + क | `kk` |
 
-The special shortcuts work as individual syllables. To build a longer word when whole-word prediction misses, tap the desired middle reading after each part without pressing Space. For **क्षितिज**, select `kshi` → क्षि, `ti` → ति and `j` → ज. This is phonetic typing, not automatic translation.
+Type **क्षितिज** directly with `kshitij`. For an unfamiliar word, you can still commit each syllable by selecting its suggestion without a space.
 
 ### अङ्क · Digits
 
 Tap `?123` in a normal text field. In Romanized Nepali, `0123456789` produces **०१२३४५६७८९**. Select the original number to keep Latin digits. For example, `00125` offers **00125** and **००१२५**. Tap `ABC` to return. Numeric-only and password fields bypass suggestions.
 
-</details>
+| English | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Nepali | ० | १ | २ | ३ | ४ | ५ | ६ | ७ | ८ | ९ |
 
 <details>
 <summary>Practice all 462 consonant and sign combinations</summary>
@@ -249,7 +265,21 @@ The next two tables cover 33 consonants × 14 endings. Use the full sequence sho
 
 </details>
 
-## Optional learning
+## Prediction settings
+
+<img src="screenshots/context.png" width="300" alt="After म, typing ga offers गर्छु alongside ga and गा">
+
+Open **Amit Keyboard → Suggestions**. You can change each feature separately.
+
+| Control | Default | Try it |
+| --- | --- | --- |
+| Syllable suggestions | On | Type `batau` without hyphens. Space accepts **बताऊ**. Tap **बताउ** for the reading ब + ता + उ. Try `banau` → बनाउ and `sikau` → सिकाउ as alternatives. |
+| Context suggestions | On | Type `ma`, Space, then `ga`. Look for **गर्छु**. After म, `pani` gives **पनि**. Use `paani` for **पानी**. |
+| Learn from suggestion taps | Off | Choose a built-in alternative repeatedly to move it higher among alternatives. |
+
+Context uses a few handwritten cues from the previous word. It can miss the intended meaning. The leftmost choice always preserves the original Roman letters.
+
+### Optional learning
 
 Enable **Learn from suggestion taps** in setup to promote frequently chosen built-in Nepali alternatives. The original spelling and Space reading stay fixed. Counts stay on the device in an encrypted table. Reset suggestions or turn off learning to clear them. No network service is involved.
 
@@ -272,37 +302,42 @@ Enable **Learn from suggestion taps** in setup to promote frequently chosen buil
 
 <!-- checks:start -->
 
-**Local checks · 2026-12-17 UTC** — 1637 alphabet cases, 122 focused checks, 429652 synthetic assertions and 17 storage checks passed. The test APK passed signing and packaged manifest checks. Independent security review remains pending.
+**Local checks · 2026-12-19 UTC** — 1759 alphabet cases, 165 focused checks, 431045 synthetic assertions and 17 storage checks passed. The test APK passed signing and packaged manifest checks. Independent security review remains pending.
 
 <!-- checks:end -->
 
+On the API 37 emulator the signed app passed 17 editing and keyboard checks, language switching and separate suggestion controls. One setup test timed out after a data reset and passed on retry with the keyboard selection confirmed. The Windows and Android comparison harnesses each matched Rust against Java on 25,000 synthetic inputs. The signed release passed signature, certificate, alignment and manifest checks. The earlier timings above do not measure Rust or physical phone performance.
+
 ## Build on Windows
 
-Use PowerShell 7, JDK 17 and the Android SDK. The tested toolchain uses SDK Platform 37.0 and Build-Tools 36.0.0. Set `JAVA_HOME` or put the JDK on your path. Set `ANDROID_HOME` if your SDK is outside the standard Android Studio location.
+Use PowerShell 7, JDK 17 and the Android SDK. The tested toolchain uses SDK Platform 37.0 and Build-Tools 36.0.0. For native builds, install Rust with rustup and Android NDK r30. Set `ANDROID_NDK_HOME` to the extracted NDK directory if it differs from `$ANDROID_HOME/ndk/android-ndk-r30`. Set `JAVA_HOME` or put the JDK on your path. Set `ANDROID_HOME` if your SDK is outside the standard Android Studio location.
 
 ```powershell
+rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
 ./tests/check.ps1
+./tests/native.ps1  # Windows x64, Rust MSVC toolchain and JAVA_HOME
 ./build.ps1
+# To build only the Java fallback instead, run ./build.ps1 -JavaOnly
 ```
 
-The checks include 1,637 mandatory Nepali tap sequences, synthetic editing and stress tests, encrypted storage checks and Android registration checks. They need only the JDK and PowerShell. The build reruns them, compiles the Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required.
+The checks include 1,759 mandatory Nepali tap sequences, synthetic editing and stress tests, encrypted storage checks and Android registration checks. They need only the JDK and PowerShell. The build reruns them, compiles the Rust core, JNI bridge, Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required.
 
 ## Try it on Android
 
-Sign the APK with your own test key using [Android's signing tools](https://developer.android.com/tools/apksigner). Install it on a test device or emulator, then open **Amit Keyboard** from the app drawer. The setup screen guides you through enabling it, choosing it as your input method and trying the practice field.
+For a source build, sign the unsigned APK with your own test key using [Android's signing tools](https://developer.android.com/tools/apksigner). Install it on a test device or emulator, then open **Amit Keyboard** from the app drawer. The setup screen guides you through enabling it, choosing it as your input method and trying the practice field.
 
 ## Privacy and limitations
 
 The keyboard requests no network permission. It processes text on the device and stores language and theme preferences. Password fields bypass predictions. The small built-in vocabulary supports phonetic readings, prefix suggestions and simple typo matching. Some words and ambiguous spellings will need manual selection.
 
-This is a development build. It targets Android API 35 with a minimum of API 26. Emulator checks do not establish compatibility or performance on every phone.
+The app targets Android API 35 with a minimum of API 26. Emulator checks do not establish compatibility or performance on every phone.
 
 ### What happens with unfamiliar words?
 
-The [engine](src/Engine.java) includes 102 Roman spellings in its `WORDS` table. Some are variants of the same word. For unknown input it combines sounds into Devanagari and offers nearby spellings when available. The first slot keeps the exact Latin input. Predictions are approximate and Space accepts the current reading.
+The [engine](src/Engine.java) includes 120 Roman spellings in its `WORDS` table. Some are variants of the same word. For unknown input it combines sounds into Devanagari and offers nearby spellings when available. The first slot keeps the exact Latin input. Predictions are approximate and Space accepts the current reading.
 
-For example, `kshitij` currently produces क्शितिज instead of क्षितिज, and `jigyasa` produces जिग्यासा instead of जिज्ञासा. Conjuncts, vowel length and context need more work. A future accuracy test should use independently reviewed words that were held out during development.
+Try unfamiliar names one syllable at a time if the suggested reading misses. Coverage still needs independent review.
 
 ## Feedback
 
-Help improve Amit Keyboard by [opening an issue](https://github.com/Adwrells/amit-keyboard/issues). For a spelling suggestion, share a made-up Romanized example and the Nepali word you expected. For a bug, include your phone model, Android version and steps to reproduce it. 
+Help improve Amit Keyboard by [opening an issue](https://github.com/Adwrells/amit-keyboard/issues). For a spelling suggestion, share a made-up Romanized example and the Nepali word you expected. For a bug, include your phone model, Android version and steps to reproduce it.
