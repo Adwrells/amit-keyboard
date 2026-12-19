@@ -20,7 +20,7 @@ Type **English and Nepali** on one familiar QWERTY layout. Try `namaste` for **�
 | --- | --- |
 | 🇳🇵 **Smart typing** | Live Devanagari conversion, 11 vowels, 33 base consonants, half letters, conjuncts and both Latin and Nepali digits. Expand the suggestion strip to see more readings. |
 | 💬 **Word choices** | Syllable and context suggestions work independently. Opt in to rank alternatives by how often you select them. |
-| 🦀 **Lightweight design** | Rust handles basic phonetics with a Java fallback. No third-party runtime dependencies. Choose Light, Dark or AMOLED. |
+| 🦀 **Lightweight design** | Rust handles basic phonetics with a Java fallback. No third-party runtime dependencies. Choose Light, Dark, AMOLED, Glass light or Glass dark. |
 | ⌨️ **Quick controls** | Hold Space to switch languages, slide on Space to move the cursor, or hold Backspace to keep deleting. |
 | 🔒 **Privacy** | No internet permission or cloud processing. Password fields bypass predictions. Optional learning uses SHA-256 word identifiers and AES-GCM encryption for counts, with the key in Android Keystore. Reset learning anytime. |
 
@@ -122,7 +122,7 @@ For mixed text such as **Hi साथी**, type `Hi` in Romanized Nepali, choos
 | Hold Space and drag left or right | Move the cursor |
 | Hold Backspace | Keep deleting until you lift your finger |
 | Tap the suggestion arrow | See more readings when available |
-| Tap the theme icon | Choose Light, Dark or AMOLED |
+| Tap the theme icon | Choose Light, Dark, AMOLED, Glass light or Glass dark |
 
 In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` → **००१२५**. You can change a suggestion after pressing Space until you start the next word.
 

@@ -103,6 +103,8 @@ class Checks {
         eq("माह", e.choices("maha")[5]);
         eq("Light", Palette.read(null).label);
         eq("Dark", Palette.read("Dark").label);
+        eq("Glass light", Palette.read("Glass light").label);
+        eq("Glass dark", Palette.read("Glass dark").label);
         eq("ff000000", Integer.toHexString(Palette.read("AMOLED").base));
         for (Palette p : Palette.values())
             if (p.key == p.ink || p.accent == p.onAccent) throw new AssertionError();

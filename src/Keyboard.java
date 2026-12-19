@@ -1,6 +1,7 @@
 package amit.keyboard;
 
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.inputmethodservice.InputMethodService;
@@ -356,6 +357,13 @@ public final class Keyboard extends InputMethodService {
         return bg;
     }
 
+    private Drawable face(int fill, int radius, boolean pressed) {
+        if (!colors.glass()) return shape(fill, radius);
+        boolean dark = colors == Palette.GLASS_DARK;
+        if (pressed) fill = dark ? 0x4dffffff : 0x33000000;
+        return fill == colors.base ? shape(0, 0) : new Glass(fill, dark, dp(12), dp(1));
+    }
+
     private Button key(LinearLayout row, String label, float weight, int fill, Runnable action) {
         Button button = new Button(this);
         button.setAllCaps(false);
@@ -366,12 +374,12 @@ public final class Keyboard extends InputMethodService {
         button.setAutoSizeTextTypeUniformWithConfiguration(10, label.length() > 4 ? 15 :
                 label.length() > 1 ? 17 : 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         button.setStateListAnimator(null);
-        button.setElevation(fill == colors.base ? 0 : dp(1));
+        button.setElevation(fill == colors.base || colors.glass() ? 0 : dp(1));
         button.setTextColor(fill == colors.accent ? colors.onAccent : colors.ink);
         button.setPadding(0, 0, 0, 0);
         StateListDrawable bg = new StateListDrawable();
-        bg.addState(new int[]{android.R.attr.state_pressed}, shape(fill == colors.tone ? colors.key : colors.tone, 6));
-        bg.addState(new int[]{}, shape(fill, 9));
+        bg.addState(new int[]{android.R.attr.state_pressed}, face(fill == colors.tone ? colors.key : colors.tone, 6, true));
+        bg.addState(new int[]{}, face(fill, 9, false));
         button.setBackground(bg);
         button.setOnClickListener(v -> action.run());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, weight);
@@ -415,7 +423,7 @@ public final class Keyboard extends InputMethodService {
         java.util.Arrays.fill(slots, null);
         menu = null;
         alternatives = null;
-        panel.setBackground(shape(colors.base, 14));
+        panel.setBackground(colors.glass() ? Glass.backdrop(colors == Palette.GLASS_DARK, dp(14)) : shape(colors.base, 14));
         LinearLayout top = row();
         if ("choose".equals(mode)) {
             key(top, Engine.EN, 1, colors.key, () -> choose(Engine.EN));
@@ -424,12 +432,16 @@ public final class Keyboard extends InputMethodService {
         }
         if (themes) {
             for (Palette p : Palette.values()) {
-                key(top, p.label, 1, p == colors ? colors.accent : colors.key, () -> {
+                Button choice = key(top, p.label.replace(' ', '\n'), 1, p == colors ? colors.accent : colors.key, () -> {
                     colors = p;
                     prefs().edit().putString("theme", p.label).apply();
                     themes = false;
                     render();
                 });
+                // A line limit lets the label shrink to fit. Single-line mode would cut it off.
+                choice.setSingleLine(false);
+                choice.setMaxLines(p.glass() ? 2 : 1);
+                choice.setPadding(dp(4), 0, dp(4), 0);
             }
         } else {
             for (int i = 0; i < 3; i++) {
@@ -450,7 +462,7 @@ public final class Keyboard extends InputMethodService {
         });
         if (!themes) {
             alternatives = row();
-            alternatives.setBackground(shape(colors.key, 12));
+            if (!colors.glass()) alternatives.setBackground(shape(colors.key, 12));
             for (int i = 3; i < slots.length; i++) {
                 int index = i;
                 slots[i] = key(alternatives, "", 1, colors.key, () -> select(index));
