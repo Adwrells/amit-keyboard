@@ -1,4 +1,4 @@
-# 🇳🇵 Introducing Amit Keyboard v0.2.0
+# 🇳🇵 Introducing Amit Keyboard v0.3.0
 
 [![Amit Keyboard for Android. A 58.4 KB offline keyboard showing the Roman spelling batau and Nepali choices बताऊ and बताउ.](screenshots/introduction.png)](screenshots/features.png)
 
@@ -6,9 +6,9 @@ Type **English and Nepali** on one familiar QWERTY layout. Try `namaste` for **�
 
 <!-- release:start -->
 
-**[Download v0.2.0 for Android](https://github.com/Adwrells/amit-keyboard/releases/download/v0.2.0/Amit-Keyboard-0.2.0.apk)** · 58.4 KB APK · Android 8.0+
+**[Download v0.3.0 for Android](https://github.com/Adwrells/amit-keyboard/releases/download/v0.3.0/Amit-Keyboard-0.3.0.apk)** · 58.4 KB APK · Android 8.0+
 
-[Release notes](https://github.com/Adwrells/amit-keyboard/releases/tag/v0.2.0) · [SHA-256 checksum](https://github.com/Adwrells/amit-keyboard/releases/download/v0.2.0/SHA256SUMS.txt) · [All releases](https://github.com/Adwrells/amit-keyboard/releases)
+[Release notes](https://github.com/Adwrells/amit-keyboard/releases/tag/v0.3.0) · [SHA-256 checksum](https://github.com/Adwrells/amit-keyboard/releases/download/v0.3.0/SHA256SUMS.txt) · [All releases](https://github.com/Adwrells/amit-keyboard/releases)
 
 <!-- release:end -->
 
@@ -29,13 +29,29 @@ Type **English and Nepali** on one familiar QWERTY layout. Try `namaste` for **�
 | Internal check | Result |
 | --- | --- |
 | Rust and Java on the Android emulator | 25,000 matching conversions |
-| Typing and editing | 431,045 synthetic assertions and 1,759 Nepali alphabet cases passed |
+| Typing and editing | 436,386 synthetic assertions and 1,759 Nepali alphabet cases passed |
 | Encrypted storage | 17 checks passed, including rejection of wrong keys and tampered data |
-| Downloaded APK | SHA-256, APK signature and signing certificate verified |
+| Release APK | SHA-256, APK signature and signing certificate verified |
 
 These are project tests. Independent security review is still pending. [See the test conditions](#performance) or [share feedback](https://github.com/Adwrells/amit-keyboard/issues).
 
+**Upgrading from the public v0.2.0 release?** Install the new APK over it. Both releases use the same signing key.
+
 **Switching from a test build?** The new APK uses a different signing key. Uninstalling the old test build removes local preferences and learned counts. Enable and select Amit Keyboard again after installing.
+
+## What changed in v0.3.0
+
+| Try this | What happens |
+| --- | --- |
+| Type `Sanchay` after `namaste` | The visible alternative stays **सञ्चै**. Expand to choose **सञ्चय**. Space still accepts **सन्छय**. For the greeting, type `sanchai` for **सञ्चै** directly. |
+| Type `sancho` | Choose **सञ्चो** or expand for **सन्चो**. The keyboard skips the extra **सञ्छो** variant. |
+| Type `nagar`, `kamal` or `mandir` | Space accepts **नगर**, **कमल** or **मन्दिर**. The old literal readings remain available. |
+| Compare `bharat` and `bhaarat` | Use **भरत** or **भारत**. Double the first vowel for the long sound. |
+| Tap `?123` | The first page includes `*` and `"`. Use the second page for brackets, `_`, `=` and more. |
+
+Sound matching considers one nasal cluster at a time. It adds alternatives only when a slot is free. Exact words and explicit `xv` joins take priority. The separate vowel rule changes some defaults for unlisted words. Check the live reading before accepting a name.
+
+Romanized Nepali also works in supported web text boxes, subject lines, names, postal addresses and filters. Email addresses, URLs and passwords stay in Latin mode.
 
 ## Screenshots
 
@@ -321,11 +337,11 @@ Enable **Learn from suggestion taps** in setup to promote frequently chosen buil
 
 <!-- checks:start -->
 
-**Local checks · 2026-12-19 UTC** — 1759 alphabet cases, 165 focused checks, 431045 synthetic assertions and 17 storage checks passed. The test APK passed signing and packaged manifest checks. Independent security review remains pending.
+**Local checks · 2026-12-20 UTC** — 1759 alphabet cases, 369 focused checks, 436386 synthetic assertions and 17 storage checks passed. The test APK passed signing and packaged manifest checks. Independent security review remains pending.
 
 <!-- checks:end -->
 
-On the API 37 emulator the signed app passed 17 editing and keyboard checks, language switching and separate suggestion controls. One setup test timed out after a data reset and passed on retry with the keyboard selection confirmed. The Windows and Android comparison harnesses each matched Rust against Java on 25,000 synthetic inputs. The signed release passed signature, certificate, alignment and manifest checks. The earlier timings above do not measure Rust or physical phone performance.
+The release-signed APK upgraded from v0.2.0 on an offline API 37 x86_64 emulator. It passed 12 sound checks, 27 vowel checks, 17 editing checks and language switching. The Windows and Android probes each matched Rust and Java on 25,000 synthetic inputs. The earlier latency figures do not measure this release or physical phone performance.
 
 ## Build on Windows
 

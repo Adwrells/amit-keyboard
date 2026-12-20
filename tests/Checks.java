@@ -42,11 +42,61 @@ class Checks {
             eq("true", String.valueOf(Engine.compose(type)));
         for (int type : new int[]{0xd1, 0x800a1, 3, 4})
             eq("false", String.valueOf(Engine.compose(type)));
-        // A lone a can be the built-in vowel. Space keeps the direct reading.
-        for (String[] word : new String[][]{{"nagar","नागार","नगर"},{"garera","गारेरा","गरेर"},
-                {"gareko","गारेको","गरेको"},{"mandir","मान्दिर","मन्दिर"},{"bharat","भारात","भारत"}}) {
-            eq(word[1], e.choices(word[0])[1]);
-            eq("true", String.valueOf(java.util.Arrays.asList(e.choices(word[0])).contains(word[2])));
+        // Sound variants fill free slots only. Keep exact spelling and Space stable.
+        for (String[] sample : new String[][]{
+                {"Sanchay","सन्छय","सञ्चै","सञ्चय","सान्छाय","सान्छय"},
+                {"sancho","सन्छो","सञ्चो","सन्चो"},{"panch","पान्छ","पञ्च","पन्च"},
+                {"anchal","अन्छल","अञ्चल"},{"manch","मान्छ","मञ्च"},
+                {"bank","बान्क","बङ्क"},{"anka","अन्का","अङ्क"}}) {
+            Engine typed = new Engine();
+            for (char c : "namaste".toCharArray()) typed.key(c,true);
+            typed.space();
+            String previous="", live="";
+            for (char c : sample[0].toCharArray()) {
+                previous=live;
+                live=typed.key(c,true);
+            }
+            eq(sample[1],live);
+            eq(previous,typed.erase());
+            eq(live,typed.key(sample[0].charAt(sample[0].length()-1),true));
+            eq(sample[0],typed.pick(0));
+            eq(sample[1]+" ",typed.space());
+            java.util.List<String> options=java.util.Arrays.asList(typed.choices(typed.raw));
+            eq(sample[2],options.get(2));
+            for (int i=2;i<sample.length;i++) {
+                int index=options.indexOf(sample[i]);
+                eq("true",String.valueOf(index>=2));
+                eq(sample[i]+" ",typed.pick(index));
+            }
+            for (String option : options) eq("false",String.valueOf(option.contains("ञ्छ")));
+        }
+        eq("nxvch|न्छ",String.join("|",e.choices("nxvch")));
+        eq("sanchai|सञ्चै|सान्छै",String.join("|",e.choices("sanchai")));
+        eq("janchha|जान्छ|जान्छ्हा|जान्छ्ह",String.join("|",e.choices("janchha")));
+        eq("band|बान्द|बन्द",String.join("|",e.choices("band")));
+        eq("sanchha|सान्छ्हा|जान्छ|सान्छ्ह|सन्छ्ह",String.join("|",e.choices("sanchha")));
+        // Unlisted words, mixed case, digraphs and explicit long vowels.
+        for (String[] word : new String[][]{
+                {"nagar","नगर","नागार"},{"NaGar","नगर","नागार"},
+                {"garera","गरेर","गारेरा"},{"gareko","गरेको","गारेको"},
+                {"mandir","मन्दिर","मान्दिर"},{"bharat","भरत","भारत"},
+                {"kamal","कमल","कामाल"},{"gagan","गगन","गागान"},
+                {"pawan","पवन","पावान"},{"sagar","सगर","सागर"},
+                {"saagar","सागर","सागार"},{"naagaar","नागार","नागार"},
+                {"katha","काथा","कथा"},{"banau","बनौ","बानौ"}}) {
+            Engine typed = new Engine();
+            String previous="",live="";
+            for(char c:word[0].toCharArray()) {
+                previous=live;
+                live=typed.key(c,true);
+            }
+            eq(word[1],live);
+            eq(word[0],typed.pick(0));
+            eq(previous,typed.erase());
+            eq(word[1],typed.key(word[0].charAt(word[0].length()-1),true));
+            eq(word[1]+" ",typed.space());
+            int alternative=java.util.Arrays.asList(typed.choices(word[0])).indexOf(word[2]);
+            eq(word[2]+" ",typed.pick(alternative));
         }
         eq("tta|टा|ट", String.join("|", e.choices("tta")));
         eq("kaxn|काँ", String.join("|", e.choices("kaxn")));

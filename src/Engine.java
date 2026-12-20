@@ -207,22 +207,7 @@ final class Engine {
         return size;
     }
 
-    // Read a lone "a" after a consonant as its built-in vowel: nagar is नगर, not नागार.
-    // With lastOnly, earlier ones keep the long sign: bharat is भारत.
-    private static String inherent(String s, boolean lastOnly) {
-        StringBuilder out = new StringBuilder();
-        int start = 0;
-        int last = s.lastIndexOf('a');
-        for (int i = lastOnly ? Math.max(1, last) : 1; i < s.length(); i++) {
-            if (s.charAt(i) != 'a' || "aeiou".indexOf(s.charAt(i-1)) >= 0
-                    || (i+1 < s.length() && "aiu".indexOf(s.charAt(i+1)) >= 0)) continue;
-            out.append(basicJava(s.substring(start, i)));
-            start = i+1;
-        }
-        return start == 0 ? "" : out.append(basicJava(s.substring(start))).toString();
-    }
-
-    private static boolean known(String reading) {
+    static boolean known(String reading) {
         for (String[] row : WORDS)
             for (int i = 1; i < row.length; i++) if (row[i].equals(reading)) return true;
         return false;
@@ -294,12 +279,16 @@ final class Engine {
             size = add(result, size, best);
             if (best.endsWith("ा")) size = add(result, size, best.substring(0,best.length()-1));
             // Only basic readings qualify. Special spellings such as tta and kaxn have their own rules.
-            if (!exact && input.length() >= 3 && !known(best) && best.equals(basicJava(input))) {
-                size = add(result, size, inherent(input, false));
-                size = add(result, size, inherent(input, true));
+            if (!exact && input.length() >= 3 && input.indexOf('a',1) > 0
+                    && !input.contains("xv") && !known(best) && best.equals(basicJava(input))) {
+                String inherent = VowelRanker.reading(input, false);
+                size = add(result, size, inherent);
+                VowelRanker.promote(input, inherent, result, size);
+                size = add(result, size, VowelRanker.reading(input, true));
             }
         }
-        return suggestions.combine(input,java.util.Arrays.copyOf(result, size));
+        String[] choices = suggestions.combine(input,java.util.Arrays.copyOf(result, size));
+        return exact ? choices : SoundRanker.rank(input,choices);
     }
     String raw = "";
 
