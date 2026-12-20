@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.inputmethodservice.InputMethodService;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.MotionEvent;
@@ -12,6 +13,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public final class Keyboard extends InputMethodService {
     private final Engine engine = new Engine();
@@ -114,6 +116,8 @@ public final class Keyboard extends InputMethodService {
     }
     private boolean expanded;
     private LinearLayout panel;
+    private TextView bubble;
+    private boolean secret;
     private Palette colors;
     private String mode;
     private boolean shift, symbols, moreSymbols, themes, allowed;
@@ -186,6 +190,12 @@ public final class Keyboard extends InputMethodService {
     @Override public View onCreateInputView() {
         panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
+        bubble = new TextView(this);
+        bubble.setGravity(android.view.Gravity.CENTER);
+        bubble.setTextSize(28);
+        bubble.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        bubble.setAlpha(0);
+        panel.getOverlay().add(bubble);
         // Edge-to-edge IME windows share the bottom strip with system gestures.
         panel.setOnApplyWindowInsetsListener((view, insets) -> {
             android.view.WindowInsets root = view.getRootWindowInsets();
@@ -206,6 +216,7 @@ public final class Keyboard extends InputMethodService {
         super.onStartInput(info, restarting);
         engine.reset();
         allowed = Engine.compose(info.inputType);
+        secret = Engine.secret(info.inputType);
         loadFeedback(info);
         symbols = (info.inputType & 15) == 2 || (info.inputType & 15) == 3;
         shift = themes = moreSymbols = false;
@@ -371,6 +382,27 @@ public final class Keyboard extends InputMethodService {
         return button;
     }
 
+    /** Show the pressed letter above the finger. Passwords stay private. */
+    private void preview(View key, CharSequence letter) {
+        if (secret) return;
+        View row = (View)key.getParent();
+        int width = key.getWidth()+dp(10), height = dp(50);
+        int left = Math.max(0, Math.min(panel.getWidth()-width, row.getLeft()+key.getLeft()-dp(5)));
+        int top = Math.max(0, row.getTop()+key.getTop()-height-dp(2));
+        bubble.animate().cancel();
+        bubble.setText(letter);
+        bubble.setTextColor(colors.onAccent);
+        bubble.setBackground(shape(colors.accent, 14));
+        bubble.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        bubble.layout(left, top, left+width, top+height);
+        bubble.setAlpha(1);
+    }
+
+    private void hidePreview() {
+        bubble.animate().alpha(0).setDuration(90);
+    }
+
     private Button key(LinearLayout row, String label, float weight, int fill, Runnable action) {
         Button button = new Button(this);
         button.setAllCaps(false);
@@ -388,7 +420,10 @@ public final class Keyboard extends InputMethodService {
         bg.addState(new int[]{android.R.attr.state_pressed}, face(fill == colors.tone ? colors.key : colors.tone, 6, true));
         bg.addState(new int[]{}, face(fill, 9, false));
         button.setBackground(bg);
-        button.setOnClickListener(v -> action.run());
+        button.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            action.run();
+        });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, weight);
         lp.setMargins(dp(2), dp(4), dp(2), dp(4));
         row.addView(button, lp);
@@ -404,15 +439,18 @@ public final class Keyboard extends InputMethodService {
                 switch (event.getActionMasked()) {
                     case android.view.MotionEvent.ACTION_DOWN:
                         view.setPressed(true);
+                        preview(view, letter.getText());
                         return true;
                     case android.view.MotionEvent.ACTION_UP:
                         view.setPressed(false);
+                        hidePreview();
                         if (event.getX() >= 0 && event.getX() < view.getWidth()
                                 && event.getY() >= 0 && event.getY() < view.getHeight())
                             view.performClick();
                         return true;
                     case android.view.MotionEvent.ACTION_CANCEL:
                         view.setPressed(false);
+                        hidePreview();
                         return true;
                     default:
                         return true;

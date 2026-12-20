@@ -122,6 +122,7 @@ For mixed text such as **Hi साथी**, type `Hi` in Romanized Nepali, choos
 | Hold Space and drag left or right | Move the cursor |
 | Hold Backspace | Keep deleting until you lift your finger |
 | Tap the suggestion arrow | See more readings when available |
+| Press a letter | See it above your finger, except in password fields |
 | Tap the theme icon | Choose Light, Dark, AMOLED, Glass light or Glass dark |
 
 In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` → **००१२५**. You can change a suggestion after pressing Space until you start the next word.

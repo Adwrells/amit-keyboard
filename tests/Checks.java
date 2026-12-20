@@ -42,6 +42,10 @@ class Checks {
             eq("true", String.valueOf(Engine.compose(type)));
         for (int type : new int[]{0xd1, 0x800a1, 3, 4})
             eq("false", String.valueOf(Engine.compose(type)));
+        for (int type : new int[]{0x81, 0x91, 0xe1, 0x12, 0x80081})
+            eq("true", String.valueOf(Engine.secret(type)));
+        for (int type : new int[]{1, 2, 0x11, 0x21, 0xa1, 0xd1})
+            eq("false", String.valueOf(Engine.secret(type)));
         // Sound variants fill free slots only. Keep exact spelling and Space stable.
         for (String[] sample : new String[][]{
                 {"Sanchay","सन्छय","सञ्चै","सञ्चय","सान्छाय","सान्छय"},
