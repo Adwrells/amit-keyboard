@@ -356,11 +356,11 @@ rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-andro
 # To build only the Java fallback instead, run ./build.ps1 -JavaOnly
 ```
 
-The checks include 1,759 mandatory Nepali tap sequences, synthetic editing and stress tests, encrypted storage checks and Android registration checks. They need only the JDK and PowerShell. The build reruns them, compiles the Rust core, JNI bridge, Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required.
+The checks include 1,759 mandatory Nepali tap sequences, synthetic editing and stress tests, encrypted storage checks and Android registration checks. They need only the JDK and PowerShell. The build reruns them, compiles the Rust core, JNI bridge, Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required. R8 shortens code names, so keep `mapping.txt` from the build folder in `out` to read crash reports.
 
 ## Try it on Android
 
-For a source build, sign the unsigned APK with your own test key using [Android's signing tools](https://developer.android.com/tools/apksigner). Install it on a test device or emulator, then open **Amit Keyboard** from the app drawer. The setup screen guides you through enabling it, choosing it as your input method and trying the practice field.
+For a source build, sign the unsigned APK with your own test key using [Android's signing tools](https://developer.android.com/tools/apksigner). For the smallest APK, add `--v1-signing-enabled false --v3-signing-enabled false` to `apksigner sign`. Android 8.0 and later accept v2 signatures. Install it on a test device or emulator, then open **Amit Keyboard** from the app drawer. The setup screen guides you through enabling it, choosing it as your input method and trying the practice field.
 
 ## Privacy and limitations
 
