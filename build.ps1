@@ -19,23 +19,31 @@ function Invoke-KeyboardTool($program, [string[]]$arguments) {
 Push-Location $PSScriptRoot
 try {
     & ./tests/check.ps1
-    foreach ($path in @($platform, "$tools/aapt2.exe", "$tools/d8.bat", "$tools/zipalign.exe")) {
+    foreach ($path in @($platform, "$tools/aapt2.exe", "$tools/lib/d8.jar", "$tools/zipalign.exe")) {
         if (!(Test-Path -LiteralPath $path)) { throw "Missing SDK file $path" }
     }
     $work = New-Item -Type Directory -Path ("out/" + [guid]::NewGuid())
     $classes = New-Item -Type Directory -Path "$work/classes"
     $sources = (Get-ChildItem src/*.java).FullName
     Invoke-KeyboardTool "${jdk}javac" (@('-encoding','UTF-8','-source','8','-target','8','-bootclasspath',"$platform;$tools/core-lambda-stubs.jar",'-d',$classes.FullName) + $sources)
-    Invoke-KeyboardTool "${jdk}jar" @('cf',"$work/code.jar",'-C',$classes.FullName,'.')
-    Invoke-KeyboardTool "$tools/d8.bat" @('--lib',$platform,'--min-api','26','--output',$work.FullName,"$work/code.jar")
+    Invoke-KeyboardTool "${jdk}jar" @('cfM',"$work/code.jar",'-C',$classes.FullName,'.')
+    Invoke-KeyboardTool "${jdk}java" @('-cp',"$tools/lib/d8.jar",'com.android.tools.r8.R8','--release','--lib',$platform,'--min-api','26','--pg-conf','shrink.pro','--pg-map-output',"$work/mapping.txt",'--output',$work.FullName,"$work/code.jar")
     Invoke-KeyboardTool "$tools/aapt2.exe" @('compile','--dir','res','-o',"$work/res.zip")
     Invoke-KeyboardTool "$tools/aapt2.exe" @('link','-I',$platform,'--manifest','AndroidManifest.xml','-o',"$work/base.apk","$work/res.zip")
-    Invoke-KeyboardTool "${jdk}jar" @('uf',"$work/base.apk",'-C',$work.FullName,'classes.dex')
+    $files = @(Get-Item "$work/classes.dex")
     if (!$JavaOnly) {
         & ./native/build.ps1 $Sdk $work.FullName
-        Invoke-KeyboardTool "${jdk}jar" @('uf',"$work/base.apk",'-C',$work.FullName,'lib')
+        $files += Get-ChildItem "$work/lib" -File -Recurse
     }
-    Invoke-KeyboardTool "$tools/zipalign.exe" @('-P','16','-f','4',"$work/base.apk",'out/Amit-unsigned.apk')
+    # The jar tool leaves a zip flag that makes the recompressed APK impossible to sign.
+    $zip = [IO.Compression.ZipFile]::Open("$work/base.apk", 'Update')
+    try {
+        foreach ($file in $files) {
+            $name = [IO.Path]::GetRelativePath($work.FullName, $file.FullName).Replace('\','/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $name)
+        }
+    } finally { $zip.Dispose() }
+    Invoke-KeyboardTool "$tools/zipalign.exe" @('-z','-P','16','-f','4',"$work/base.apk",'out/Amit-unsigned.apk')
     Invoke-KeyboardTool "$tools/zipalign.exe" @('-c','4','out/Amit-unsigned.apk')
     'Built out/Amit-unsigned.apk'
 } finally { Pop-Location }

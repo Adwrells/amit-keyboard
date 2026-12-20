@@ -117,12 +117,13 @@ public final class Setup extends Activity {
         appearance=getSharedPreferences("appearance",MODE_PRIVATE);
         colors=Palette.read(appearance.getString("theme",null));
         ScrollView scroll=new ScrollView(this);
-        scroll.setBackgroundColor(colors.base);
+        if(colors.glass()) scroll.setBackground(Glass.backdrop(colors==Palette.GLASS_DARK,0));
+        else scroll.setBackgroundColor(colors.base);
         scroll.setOnApplyWindowInsetsListener((v,insets)-> {
             v.setPadding(0,insets.getSystemWindowInsetTop(),0,insets.getSystemWindowInsetBottom());
             return insets;
         });
-        if(colors==Palette.LIGHT) scroll.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        if(colors==Palette.LIGHT || colors==Palette.GLASS_LIGHT) scroll.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         page=new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(18),dp(18),dp(18),dp(30));

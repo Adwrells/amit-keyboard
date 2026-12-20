@@ -20,7 +20,7 @@ Type **English and Nepali** on one familiar QWERTY layout. Try `namaste` for **�
 | --- | --- |
 | 🇳🇵 **Smart typing** | Live Devanagari conversion, 11 vowels, 33 base consonants, half letters, conjuncts and both Latin and Nepali digits. Expand the suggestion strip to see more readings. |
 | 💬 **Word choices** | Syllable and context suggestions work independently. Opt in to rank alternatives by how often you select them. |
-| 🦀 **Lightweight design** | Rust handles basic phonetics with a Java fallback. No third-party runtime dependencies. Choose Light, Dark or AMOLED. |
+| 🦀 **Lightweight design** | Rust handles basic phonetics with a Java fallback. No third-party runtime dependencies. Choose Light, Dark, AMOLED, Glass light or Glass dark. |
 | ⌨️ **Quick controls** | Hold Space to switch languages, slide on Space to move the cursor, or hold Backspace to keep deleting. |
 | 🔒 **Privacy** | No internet permission or cloud processing. Password fields bypass predictions. Optional learning uses SHA-256 word identifiers and AES-GCM encryption for counts, with the key in Android Keystore. Reset learning anytime. |
 
@@ -122,7 +122,8 @@ For mixed text such as **Hi साथी**, type `Hi` in Romanized Nepali, choos
 | Hold Space and drag left or right | Move the cursor |
 | Hold Backspace | Keep deleting until you lift your finger |
 | Tap the suggestion arrow | See more readings when available |
-| Tap the theme icon | Choose Light, Dark or AMOLED |
+| Press a letter | See it above your finger, except in password fields |
+| Tap the theme icon | Choose Light, Dark, AMOLED, Glass light or Glass dark |
 
 In Romanized Nepali, try `ghar` → **घर**, `aae` → **आए** or `00125` → **००१२५**. You can change a suggestion after pressing Space until you start the next word.
 
@@ -355,11 +356,11 @@ rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-andro
 # To build only the Java fallback instead, run ./build.ps1 -JavaOnly
 ```
 
-The checks include 1,759 mandatory Nepali tap sequences, synthetic editing and stress tests, encrypted storage checks and Android registration checks. They need only the JDK and PowerShell. The build reruns them, compiles the Rust core, JNI bridge, Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required.
+The checks include 1,759 mandatory Nepali tap sequences, synthetic editing and stress tests, encrypted storage checks and Android registration checks. They need only the JDK and PowerShell. The build reruns them, compiles the Rust core, JNI bridge, Java sources and resources, and produces an aligned **unsigned** APK at `out/Amit-unsigned.apk`. No Gradle or third-party runtime libraries are required. R8 shortens code names, so keep `mapping.txt` from the build folder in `out` to read crash reports.
 
 ## Try it on Android
 
-For a source build, sign the unsigned APK with your own test key using [Android's signing tools](https://developer.android.com/tools/apksigner). Install it on a test device or emulator, then open **Amit Keyboard** from the app drawer. The setup screen guides you through enabling it, choosing it as your input method and trying the practice field.
+For a source build, sign the unsigned APK with your own test key using [Android's signing tools](https://developer.android.com/tools/apksigner). For the smallest APK, add `--v1-signing-enabled false --v3-signing-enabled false` to `apksigner sign`. Android 8.0 and later accept v2 signatures. Install it on a test device or emulator, then open **Amit Keyboard** from the app drawer. The setup screen guides you through enabling it, choosing it as your input method and trying the practice field.
 
 ## Privacy and limitations
 
