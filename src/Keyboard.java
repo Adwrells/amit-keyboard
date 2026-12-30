@@ -1,9 +1,11 @@
 package amit.keyboard;
 
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.inputmethodservice.InputMethodService;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.MotionEvent;
@@ -11,6 +13,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public final class Keyboard extends InputMethodService {
     private final Engine engine = new Engine();
@@ -113,6 +116,8 @@ public final class Keyboard extends InputMethodService {
     }
     private boolean expanded;
     private LinearLayout panel;
+    private TextView bubble;
+    private boolean secret;
     private Palette colors;
     private String mode;
     private boolean shift, symbols, moreSymbols, themes, allowed;
@@ -185,6 +190,12 @@ public final class Keyboard extends InputMethodService {
     @Override public View onCreateInputView() {
         panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
+        bubble = new TextView(this);
+        bubble.setGravity(android.view.Gravity.CENTER);
+        bubble.setTextSize(28);
+        bubble.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+        bubble.setAlpha(0);
+        panel.getOverlay().add(bubble);
         // Edge-to-edge IME windows share the bottom strip with system gestures.
         panel.setOnApplyWindowInsetsListener((view, insets) -> {
             android.view.WindowInsets root = view.getRootWindowInsets();
@@ -205,6 +216,7 @@ public final class Keyboard extends InputMethodService {
         super.onStartInput(info, restarting);
         engine.reset();
         allowed = Engine.compose(info.inputType);
+        secret = Engine.secret(info.inputType);
         loadFeedback(info);
         symbols = (info.inputType & 15) == 2 || (info.inputType & 15) == 3;
         shift = themes = moreSymbols = false;
@@ -325,7 +337,7 @@ public final class Keyboard extends InputMethodService {
         if (!more) expanded = false;
         if (alternatives != null) alternatives.setVisibility(expanded ? View.VISIBLE : View.GONE);
         if (menu != null) {
-            menu.setText(themes ? "×" : more ? (expanded ? "⌃" : "⌄") : "◐");
+            icon(menu, themes ? Icon.CLOSE : more ? (expanded ? Icon.LESS : Icon.MORE) : Icon.THEME, colors.ink);
             menu.setContentDescription(themes ? "Close themes" : more ?
                     (expanded ? "Fewer suggestions" : "More suggestions") : "Themes");
         }
@@ -356,6 +368,41 @@ public final class Keyboard extends InputMethodService {
         return bg;
     }
 
+    private Drawable face(int fill, int radius, boolean pressed) {
+        if (!colors.glass()) return shape(fill, radius);
+        boolean dark = colors == Palette.GLASS_DARK;
+        if (pressed) fill = dark ? 0x4dffffff : 0x33000000;
+        return fill == colors.base ? shape(0, 0) : new Glass(fill, dark, dp(12), dp(1));
+    }
+
+    private Button icon(Button button, String lines, int color) {
+        // An empty single-line button scrolls its foreground out of view.
+        button.setSingleLine(false);
+        button.setForeground(new Icon(lines, color, dp(24)/24f));
+        return button;
+    }
+
+    /** Show the pressed letter above the finger. Passwords stay private. */
+    private void preview(View key, CharSequence letter) {
+        if (secret) return;
+        View row = (View)key.getParent();
+        int width = key.getWidth()+dp(10), height = dp(50);
+        int left = Math.max(0, Math.min(panel.getWidth()-width, row.getLeft()+key.getLeft()-dp(5)));
+        int top = Math.max(0, row.getTop()+key.getTop()-height-dp(2));
+        bubble.animate().cancel();
+        bubble.setText(letter);
+        bubble.setTextColor(colors.onAccent);
+        bubble.setBackground(shape(colors.accent, 14));
+        bubble.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        bubble.layout(left, top, left+width, top+height);
+        bubble.setAlpha(1);
+    }
+
+    private void hidePreview() {
+        bubble.animate().alpha(0).setDuration(90);
+    }
+
     private Button key(LinearLayout row, String label, float weight, int fill, Runnable action) {
         Button button = new Button(this);
         button.setAllCaps(false);
@@ -366,14 +413,17 @@ public final class Keyboard extends InputMethodService {
         button.setAutoSizeTextTypeUniformWithConfiguration(10, label.length() > 4 ? 15 :
                 label.length() > 1 ? 17 : 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         button.setStateListAnimator(null);
-        button.setElevation(fill == colors.base ? 0 : dp(1));
+        button.setElevation(fill == colors.base || colors.glass() ? 0 : dp(1));
         button.setTextColor(fill == colors.accent ? colors.onAccent : colors.ink);
         button.setPadding(0, 0, 0, 0);
         StateListDrawable bg = new StateListDrawable();
-        bg.addState(new int[]{android.R.attr.state_pressed}, shape(fill == colors.tone ? colors.key : colors.tone, 6));
-        bg.addState(new int[]{}, shape(fill, 9));
+        bg.addState(new int[]{android.R.attr.state_pressed}, face(fill == colors.tone ? colors.key : colors.tone, 6, true));
+        bg.addState(new int[]{}, face(fill, 9, false));
         button.setBackground(bg);
-        button.setOnClickListener(v -> action.run());
+        button.setOnClickListener(v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            action.run();
+        });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, weight);
         lp.setMargins(dp(2), dp(4), dp(2), dp(4));
         row.addView(button, lp);
@@ -389,15 +439,18 @@ public final class Keyboard extends InputMethodService {
                 switch (event.getActionMasked()) {
                     case android.view.MotionEvent.ACTION_DOWN:
                         view.setPressed(true);
+                        preview(view, letter.getText());
                         return true;
                     case android.view.MotionEvent.ACTION_UP:
                         view.setPressed(false);
+                        hidePreview();
                         if (event.getX() >= 0 && event.getX() < view.getWidth()
                                 && event.getY() >= 0 && event.getY() < view.getHeight())
                             view.performClick();
                         return true;
                     case android.view.MotionEvent.ACTION_CANCEL:
                         view.setPressed(false);
+                        hidePreview();
                         return true;
                     default:
                         return true;
@@ -415,7 +468,7 @@ public final class Keyboard extends InputMethodService {
         java.util.Arrays.fill(slots, null);
         menu = null;
         alternatives = null;
-        panel.setBackground(shape(colors.base, 14));
+        panel.setBackground(colors.glass() ? Glass.backdrop(colors == Palette.GLASS_DARK, dp(14)) : shape(colors.base, 14));
         LinearLayout top = row();
         if ("choose".equals(mode)) {
             key(top, Engine.EN, 1, colors.key, () -> choose(Engine.EN));
@@ -424,12 +477,16 @@ public final class Keyboard extends InputMethodService {
         }
         if (themes) {
             for (Palette p : Palette.values()) {
-                key(top, p.label, 1, p == colors ? colors.accent : colors.key, () -> {
+                Button choice = key(top, p.label.replace(' ', '\n'), 1, p == colors ? colors.accent : colors.key, () -> {
                     colors = p;
                     prefs().edit().putString("theme", p.label).apply();
                     themes = false;
                     render();
                 });
+                // A line limit lets the label shrink to fit. Single-line mode would cut it off.
+                choice.setSingleLine(false);
+                choice.setMaxLines(p.glass() ? 2 : 1);
+                choice.setPadding(dp(4), 0, dp(4), 0);
             }
         } else {
             for (int i = 0; i < 3; i++) {
@@ -450,7 +507,7 @@ public final class Keyboard extends InputMethodService {
         });
         if (!themes) {
             alternatives = row();
-            alternatives.setBackground(shape(colors.key, 12));
+            if (!colors.glass()) alternatives.setBackground(shape(colors.key, 12));
             for (int i = 3; i < slots.length; i++) {
                 int index = i;
                 slots[i] = key(alternatives, "", 1, colors.key, () -> select(index));
@@ -463,13 +520,15 @@ public final class Keyboard extends InputMethodService {
         middle.setPadding(dp(20), 0, dp(20), 0);
         letters(middle, !symbols ? "asdfghjkl" : moreSymbols ? "\\_=₹€£°×÷" : "@#$%&-+()/");
         LinearLayout lower = row();
-        key(lower, !symbols ? "⇧" : moreSymbols ? "?123" : "=\\<", 1.5f, shift ? colors.accent : colors.tone, () -> {
+        Button left = key(lower, !symbols ? "" : moreSymbols ? "?123" : "=\\<", 1.5f, shift ? colors.accent : colors.tone, () -> {
             if (symbols) moreSymbols = !moreSymbols;
             else shift = !shift;
             render();
-        }).setContentDescription(!symbols ? "Shift" : moreSymbols ? "Numbers and symbols" : "More symbols");
+        });
+        if (!symbols) icon(left, Icon.SHIFT, shift ? colors.onAccent : colors.ink);
+        left.setContentDescription(!symbols ? "Shift" : moreSymbols ? "Numbers and symbols" : "More symbols");
         letters(lower, !symbols ? "zxcvbnm" : moreSymbols ? "“”‘’–•…" : "*\"':;!?");
-        Button delete = key(lower, "⌫", 1.5f, colors.tone, this::erase);
+        Button delete = icon(key(lower, "", 1.5f, colors.tone, this::erase), Icon.DELETE, colors.ink);
         delete.setContentDescription("Delete");
         delete.setOnTouchListener(this::deleteTouch);
         LinearLayout bottom = row();
@@ -487,13 +546,11 @@ public final class Keyboard extends InputMethodService {
         });
         punctuation = key(bottom, ".", 1, colors.key, () -> type(Engine.fullStop(mode, allowed, symbols)));
         updateSpace();
-        Button enter = key(bottom, "↵", 1.6f, colors.accent, () -> {
+        Button enter = key(bottom, "", 1.6f, colors.accent, () -> {
             finishWord();
             if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
         });
-        enter.setContentDescription("Enter");
-        enter.setAutoSizeTextTypeWithDefaults(0);
-        enter.setTextSize(28);
+        icon(enter, Icon.ENTER, colors.onAccent).setContentDescription("Enter");
         refresh();
     }
 }

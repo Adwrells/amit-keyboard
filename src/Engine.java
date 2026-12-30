@@ -345,6 +345,12 @@ final class Engine {
         return EN.equals(saved) ? NE : EN;
     }
 
+    // Android inputType: text, web, visible and number passwords.
+    static boolean secret(int type) {
+        int kind = type & 0xfff;
+        return kind == 0x81 || kind == 0x91 || kind == 0xe1 || kind == 0x12;
+    }
+
     // Android inputType: allow prose fields. Passwords, URIs and email addresses stay Latin.
     static boolean compose(int type) {
         if ((type & 0x80000) != 0) return false;
